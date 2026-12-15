@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>1-Tap Check-In / Check-Out</title>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; user-select: none; }
+    body {
+      margin: 0; background: #0f172a; color: #fff;
+      min-height: 100vh; display: flex; flex-direction: column;
+    }
+    .topbar {
+      background: #1e293b; padding: 14px 16px;
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid #334155;
+    }
+    .driver-badge { display: flex; flex-direction: column; }
+    .driver-name { font-size: 20px; font-weight: 900; color: #fff; letter-spacing: 0.3px; }
+    .driver-sub { font-size: 13px; color: #38bdf8; font-weight: 700; margin-top: 2px; }
+    .lock-btn {
+      background: #334155; color: #cbd5e1; border: 1px solid #475569;
+      border-radius: 10px; padding: 8px 12px; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .clock-bar {
+      background: #020617; text-align: center; padding: 8px;
+      font-size: 14px; font-weight: 700; color: #94a3b8;
+    }
+    .main {
+      flex: 1; display: flex; flex-direction: column; justify-content: center;
+      gap: 18px; padding: 18px; max-width: 500px; width: 100%; margin: 0 auto;
+    }
+    .last-status {
+      background: #1e293b; border: 1px solid #334155; border-radius: 14px;
+      padding: 12px 14px; text-align: center; font-size: 14px; color: #e2e8f0;
+    }
+    .big-btn {
+      width: 100%; min-height: 165px; border: none; border-radius: 24px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 8px; cursor: pointer; color: #fff; padding: 18px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.35); transition: transform 0.1s;
+    }
+    .big-btn:active { transform: scale(0.97); }
+    .btn-morning {
+      background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+      border: 3px solid #4ade80;
+    }
+    .btn-evening {
+      background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+      border: 3px solid #f87171;
+    }
+    .big-icon { font-size: 46px; line-height: 1; }
+    .big-title { font-size: 24px; font-weight: 900; letter-spacing: 0.5px; }
+    .big-kn { font-size: 17px; font-weight: 700; opacity: 0.95; }
+    .big-hint {
+      font-size: 12px; background: rgba(0,0,0,0.25); padding: 4px 12px;
+      border-radius: 999px; margin-top: 2px; font-weight: 600;
+    }
+    .offline-bar {
+      background: #b45309; color: #fff; padding: 12px; border-radius: 12px;
+      text-align: center; font-weight: 700; font-size: 14px; display: none;
+    }
+    .offline-bar button {
+      margin-top: 6px; background: #fff; color: #92400e; border: none;
+      padding: 6px 14px; border-radius: 8px; font-weight: 800; cursor: pointer;
+    }
+
+    /* Fullscreen Done Overlay */
+    .done-screen {
+      position: fixed; inset: 0; background: #0f172a; z-index: 40;
+      display: none; flex-direction: column; align-items: center; justify-content: center;
+      padding: 24px; text-align: center;
+    }
+    .done-circle {
+      width: 96px; height: 96px; border-radius: 50%; background: #16a34a;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 52px; margin-bottom: 16px; box-shadow: 0 0 30px rgba(34,197,94,0.5);
+    }
+    .done-screen img {
+      width: 220px; height: 220px; object-fit: cover; border-radius: 16px;
+      border: 3px solid #38bdf8; margin: 14px 0;
+    }
+    .done-close {
+      background: #2563eb; color: #fff; border: none; border-radius: 14px;
+      padding: 16px 36px; font-size: 18px; font-weight: 900; margin-top: 10px; cursor: pointer;
+    }
+
+    /* Admin Setup Modal */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(2,6,23,0.88); z-index: 50;
+      display: none; align-items: center; justify-content: center; padding: 16px; overflow-y: auto;
+    }
+    .modal-card {
+      background: #fff; color: #0f172a; border-radius: 16px; padding: 18px;
+      width: 100%; max-width: 430px;
+    }
+    .modal-card h2 { margin: 0 0 6px; font-size: 18px; }
+    .modal-card p { margin: 0 0 12px; font-size: 12px; color: #64748b; }
+    .modal-card label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; color: #334155; }
+    .modal-card input, .modal-card select {
+      width: 100%; padding: 10px 12px; border: 1.5px solid #cbd5e1; border-radius: 10px;
+      font-size: 15px; margin-bottom: 10px; user-select: text;
+    }
+    .m-row { display: flex; gap: 8px; margin-top: 6px; }
+    .m-btn {
+      flex: 1; padding: 12px; border: none; border-radius: 10px; font-size: 14px;
+      font-weight: 800; color: #fff; cursor: pointer;
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="driver-badge">
+      <div class="driver-name" id="dispName">Driver Name (Tap Setup →)</div>
+      <div class="driver-sub" id="dispSub">Role • Vehicle No.</div>
+    </div>
+    <button class="lock-btn" onclick="openAdminModal()">🔒 Setup</button>
+  </div>
+
+  <div class="clock-bar" id="clockBar">Loading time...</div>
+
+  <div class="main">
+    <div id="offlineBar" class="offline-bar">
+      Offline Photos Waiting: <span id="qCount">0</span><br>
+      <button onclick="flushQueue()">Send Now</button>
+    </div>
+
+    <div class="last-status" id="lastStatusBox">
+      Ready! Tap Green for Morning Check-In or Red for Evening Check-Out.
+    </div>
+
+    <!-- GIANT MORNING CHECK-IN BUTTON -->
+    <button type="button" class="big-btn btn-morning" onclick="startOneTapPunch('CHECK-IN')">
+      <div class="big-icon">☀️ 📷</div>
+      <div class="big-title">MORNING CHECK-IN</div>
+      <div class="big-kn">ಬೆಳಗ್ಗೆ ಹಾಜರಿ (ಫೋಟೋ)</div>
+      <div class="big-hint">Tap → Camera Opens → Click Photo</div>
+    </button>
+
+    <!-- GIANT EVENING CHECK-OUT BUTTON -->
+    <button type="button" class="big-btn btn-evening" onclick="startOneTapPunch('CHECK-OUT')">
+      <div class="big-icon">🌙 📷</div>
+      <div class="big-title">EVENING CHECK-OUT</div>
+      <div class="big-kn">ಸಂಜೆ ನಿರ್ಗಮನ (ಫೋಟೋ)</div>
+      <div class="big-hint">Tap → Camera Opens → Click Photo</div>
+    </button>
+  </div>
+
+  <!-- Hidden Direct Camera Input -->
+  <input id="autoCamInput" type="file" accept="image/*" capture="user" class="hidden" onchange="processCapturedPhoto(event)" />
+  <canvas id="wmCanvas" class="hidden"></canvas>
+
+  <!-- Fullscreen Success Screen -->
+  <div class="done-screen" id="doneScreen">
+    <div class="done-circle" id="doneCircle">✓</div>
+    <div style="font-size:26px; font-weight:900;" id="doneTitle">CHECK-IN DONE!</div>
+    <div style="font-size:17px; color:#38bdf8; margin-top:4px; font-weight:700;" id="doneSub">ಬೆಳಗ್ಗೆ ಹಾಜರಿ ಮುಗಿಯಿತು</div>
+    <img id="doneImg" alt="Saved Photo" />
+    <div style="font-size:13px; color:#cbd5e1;" id="doneMeta"></div>
+    <button class="done-close" onclick="closeDoneScreen()">OK / ಸರಿ</button>
+  </div>
+
+  <!-- One-Time Manager Setup Modal -->
+  <div class="modal-bg" id="adminModal">
+    <div class="modal-card">
+      <h2>One-Time Driver Setup (Manager)</h2>
+      <p>Set this once on the driver's phone. After saving, the driver only taps Green or Red button—no typing needed!</p>
+
+      <label>Role</label>
+      <select id="cfgRole">
+        <option value="Driver">Driver</option>
+        <option value="Operator">Operator</option>
+        <option value="Staff">Staff</option>
+      </select>
+
+      <label>Driver / Operator Name *</label>
+      <input id="cfgName" type="text" placeholder="e.g., Ramesh" />
+
+      <label>Mobile Number</label>
+      <input id="cfgMobile" type="tel" placeholder="e.g., 9876543210" />
+
+      <label>Vehicle / Machine No.</label>
+      <input id="cfgVehicle" type="text" placeholder="e.g., KA19AB1234" style="text-transform:uppercase;" />
+
+      <label>Google Apps Script Web App URL</label>
+      <input id="cfgApiUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" style="font-size:12px;" />
+
+      <div class="m-row">
+        <button class="m-btn" style="background:#16a34a;" onclick="saveAdminConfig()">Save & Lock</button>
+        <button class="m-btn" style="background:#2563eb;" onclick="shareWhatsAppLink()">Send Link on WhatsApp</button>
+      </div>
+      <div class="m-row">
+        <button class="m-btn" style="background:#64748b;" onclick="closeAdminModal()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Optional: Manager can paste Google Apps Script URL here before building APK
+    const DEFAULT_API_URL = "";
+
+    let activePunchType = "CHECK-IN";
+    let latestGPS = null;
+
+    function updateClock() {
+      document.getElementById("clockBar").textContent = new Date().toLocaleString("en-IN", {
+        weekday: "long", day: "2-digit", month: "short", year: "numeric",
+        hour: "2-digit", minute: "2-digit", second: "2-digit"
+      });
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    function getConfig() {
+      return {
+        role: localStorage.getItem("one_tap_role") || "Driver",
+        name: localStorage.getItem("one_tap_name") || "",
+        mobile: localStorage.getItem("one_tap_mobile") || "",
+        vehicle: localStorage.getItem("one_tap_vehicle") || "",
+        apiUrl: localStorage.getItem("one_tap_api") || DEFAULT_API_URL
+      };
+    }
+
+    function applyUrlParamsIfPresent() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.has("name")) {
+        localStorage.setItem("one_tap_name", params.get("name") || "");
+        if (params.has("role")) localStorage.setItem("one_tap_role", params.get("role") || "Driver");
+        if (params.has("mobile")) localStorage.setItem("one_tap_mobile", params.get("mobile") || "");
+        if (params.has("veh")) localStorage.setItem("one_tap_vehicle", (params.get("veh") || "").toUpperCase());
+        if (params.has("api")) localStorage.setItem("one_tap_api", params.get("api") || "");
+      }
+    }
+
+    function refreshHeaderUI() {
+      const cfg = getConfig();
+      if (cfg.name) {
+        document.getElementById("dispName").textContent = cfg.name;
+        document.getElementById("dispSub").textContent = `${cfg.role}${cfg.vehicle ? " • " + cfg.vehicle : ""}`;
+      } else {
+        document.getElementById("dispName").textContent = "Tap Setup → (Right Top)";
+        document.getElementById("dispSub").textContent = "Manager: Set Driver Name Once";
+      }
+      const last = localStorage.getItem("one_tap_last_status");
+      if (last) {
+        document.getElementById("lastStatusBox").innerHTML = last;
+      }
+    }
+
+    function refreshGPS() {
+      if (!navigator.geolocation) return;
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          latestGPS = {
+            lat: pos.coords.latitude.toFixed(6),
+            lng: pos.coords.longitude.toFixed(6)
+          };
+        },
+        () => {},
+        { enableHighAccuracy: true, timeout: 12000, maximumAge: 10000 }
+      );
+    }
+
+    function speakFeedback(text) {
+      try {
+        if ("speechSynthesis" in window) {
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = "en-IN";
+          u.rate = 0.95;
+          window.speechSynthesis.speak(u);
+        }
+      } catch (e) {}
+    }
+
+    function startOneTapPunch(type) {
+      const cfg = getConfig();
+      if (!cfg.name) {
+        openAdminModal();
+        return;
+      }
+      activePunchType = type;
+      refreshGPS();
+      // Immediately open mobile camera
+      const cam = document.getElementById("autoCamInput");
+      cam.value = "";
+      cam.click();
+    }
+
+    function processCapturedPhoto(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const cfg = getConfig();
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        const img = new Image();
+        img.onload = async function() {
+          // Ensure we try one quick GPS read if latestGPS is still null
+          if (!latestGPS && navigator.geolocation) {
+            await new Promise((resolve) => {
+              navigator.geolocation.getCurrentPosition(
+                (p) => { latestGPS = { lat: p.coords.latitude.toFixed(6), lng: p.coords.longitude.toFixed(6) }; resolve(); },
+                () => resolve(),
+                { enableHighAccuracy: true, timeout: 3500 }
+              );
+            });
+          }
+
+          const canvas = document.getElementById("wmCanvas");
+          const maxW = 640;
+          const scale = Math.min(1, maxW / img.width);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+          // Watermark banner
+          const h = 84;
+          ctx.fillStyle = "rgba(15, 23, 42, 0.86)";
+          ctx.fillRect(0, canvas.height - h, canvas.width, h);
+
+          ctx.fillStyle = activePunchType === "CHECK-IN" ? "#4ade80" : "#f87171";
+          ctx.font = "bold 14px sans-serif";
+          ctx.fillText(`${activePunchType} | ${cfg.role.toUpperCase()} | ${cfg.name}`, 10, canvas.height - 58);
+
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "13px sans-serif";
+          const nowStr = new Date().toLocaleString("en-IN");
+          ctx.fillText(`${cfg.vehicle ? cfg.vehicle + " | " : ""}${nowStr}`, 10, canvas.height - 36);
+
+          ctx.fillStyle = "#38bdf8";
+          ctx.fillText(latestGPS ? `GPS: ${latestGPS.lat}, ${latestGPS.lng}` : "GPS: Location Off", 10, canvas.height - 15);
+
+          const photoBase64 = canvas.toDataURL("image/jpeg", 0.68);
+          const payload = {
+            id: String(Date.now()),
+            type: activePunchType,
+            role: cfg.role,
+            name: cfg.name,
+            empId: cfg.mobile,
+            vehicleNo: cfg.vehicle,
+            lat: latestGPS ? latestGPS.lat : "",
+            lng: latestGPS ? latestGPS.lng : "",
+            photoBase64
+          };
+
+          // Show instant visual & voice confirmation to driver
+          showDoneScreen(activePunchType, photoBase64, nowStr);
+
+          // Save last status
+          const badgeColor = activePunchType === "CHECK-IN" ? "#4ade80" : "#f87171";
+          const statusHtml = `Last Done: <b style="color:${badgeColor};">${activePunchType}</b> • ${nowStr}`;
+          localStorage.setItem("one_tap_last_status", statusHtml);
+          refreshHeaderUI();
+
+          // Upload to Google Sheets / Drive
+          let uploaded = false;
+          if (cfg.apiUrl) {
+            try {
+              const res = await fetch(cfg.apiUrl, {
+                method: "POST",
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                body: JSON.stringify(payload)
+              });
+              const json = await res.json();
+              if (json.status === "success") uploaded = true;
+            } catch (err) {
+              uploaded = false;
+            }
+          }
+
+          if (!uploaded) {
+            const q = JSON.parse(localStorage.getItem("one_tap_queue") || "[]");
+            q.push(payload);
+            localStorage.setItem("one_tap_queue", JSON.stringify(q));
+            updateQueueUI();
+          }
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function showDoneScreen(type, imgSrc, timeStr) {
+      const isIn = type === "CHECK-IN";
+      document.getElementById("doneCircle").style.background = isIn ? "#16a34a" : "#dc2626";
+      document.getElementById("doneTitle").textContent = isIn ? "MORNING CHECK-IN DONE!" : "EVENING CHECK-OUT DONE!";
+      document.getElementById("doneSub").textContent = isIn ? "ಬೆಳಗ್ಗೆ ಹಾಜರಿ ಯಶಸ್ವಿಯಾಗಿದೆ ✓" : "ಸಂಜೆ ನಿರ್ಗಮನ ಯಶಸ್ವಿಯಾಗಿದೆ ✓";
+      document.getElementById("doneImg").src = imgSrc;
+      document.getElementById("doneMeta").textContent = `${timeStr} ${latestGPS ? "• GPS ✓" : ""}`;
+      document.getElementById("doneScreen").style.display = "flex";
+      speakFeedback(isIn ? "Morning Check In Done. Thank you." : "Evening Check Out Done. Thank you.");
+    }
+
+    function closeDoneScreen() {
+      document.getElementById("doneScreen").style.display = "none";
+    }
+
+    function updateQueueUI() {
+      const q = JSON.parse(localStorage.getItem("one_tap_queue") || "[]");
+      document.getElementById("qCount").textContent = q.length;
+      document.getElementById("offlineBar").style.display = q.length > 0 ? "block" : "none";
+    }
+
+    async function flushQueue() {
+      const cfg = getConfig();
+      if (!cfg.apiUrl) { openAdminModal(); return; }
+      const q = JSON.parse(localStorage.getItem("one_tap_queue") || "[]");
+      if (!q.length) return;
+      const left = [];
+      for (const item of q) {
+        try {
+          const res = await fetch(cfg.apiUrl, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(item)
+          });
+          const j = await res.json();
+          if (j.status !== "success") left.push(item);
+        } catch (e) {
+          left.push(item);
+        }
+      }
+      localStorage.setItem("one_tap_queue", JSON.stringify(left));
+      updateQueueUI();
+    }
+
+    function openAdminModal() {
+      const cfg = getConfig();
+      document.getElementById("cfgRole").value = cfg.role;
+      document.getElementById("cfgName").value = cfg.name;
+      document.getElementById("cfgMobile").value = cfg.mobile;
+      document.getElementById("cfgVehicle").value = cfg.vehicle;
+      document.getElementById("cfgApiUrl").value = cfg.apiUrl;
+      document.getElementById("adminModal").style.display = "flex";
+    }
+
+    function closeAdminModal() {
+      document.getElementById("adminModal").style.display = "none";
+    }
+
+    function saveAdminConfig() {
+      const name = document.getElementById("cfgName").value.trim();
+      if (!name) { alert("Please enter Driver / Operator Name"); return; }
+      localStorage.setItem("one_tap_role", document.getElementById("cfgRole").value);
+      localStorage.setItem("one_tap_name", name);
+      localStorage.setItem("one_tap_mobile", document.getElementById("cfgMobile").value.trim());
+      localStorage.setItem("one_tap_vehicle", document.getElementById("cfgVehicle").value.trim().toUpperCase());
+      localStorage.setItem("one_tap_api", document.getElementById("cfgApiUrl").value.trim());
+      refreshHeaderUI();
+      closeAdminModal();
+      flushQueue();
+    }
+
+    function shareWhatsAppLink() {
+      const name = document.getElementById("cfgName").value.trim();
+      const role = document.getElementById("cfgRole").value;
+      const mobile = document.getElementById("cfgMobile").value.trim();
+      const veh = document.getElementById("cfgVehicle").value.trim().toUpperCase();
+      const api = document.getElementById("cfgApiUrl").value.trim();
+      if (!name) { alert("Enter Driver Name first!"); return; }
+
+      const baseUrl = window.location.href.split("?")[0];
+      if (baseUrl.startsWith("file://")) {
+        alert("Host this HTML file on Tiiny.host / Netlify first, then click Send Link on WhatsApp!");
+        return;
+      }
+      const personalUrl = `${baseUrl}?name=${encodeURIComponent(name)}&role=${encodeURIComponent(role)}&mobile=${encodeURIComponent(mobile)}&veh=${encodeURIComponent(veh)}&api=${encodeURIComponent(api)}`;
+      const msg = `Namaskara ${name}, nimma daily Morning Check-In & Evening Check-Out app link idu. Open maadi Add to Home Screen maadi:
+${personalUrl}`;
+      window.open(`https://wa.me/${mobile ? "91" + mobile.replace(/^91/, "") : ""}?text=${encodeURIComponent(msg)}`, "_blank");
+    }
+
+    // Boot
+    applyUrlParamsIfPresent();
+    refreshHeaderUI();
+    updateQueueUI();
+    refreshGPS();
+    setInterval(flushQueue, 45000);
+  </script>
+</body>
+</html>
