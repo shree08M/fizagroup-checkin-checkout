@@ -1455,7 +1455,7 @@ function doGet(e) {
     function loadStorage() {
       try {
         currentStaff = JSON.parse(safeGet(LS_USER_KEY, "null"));
-        logs = JSON.parse(safeGet(LS_LOGS_KEY, "[]")).map(l => ({ ...l, date: normalizeDateISO(l.date) }));
+        logs = JSON.parse(safeGet(LS_LOGS_KEY, "[]")).map(l => ({ ...l, date: normalizeDateISO(l.date), time: normalizeTimeDisplay(l.time) }));
         roster = JSON.parse(safeGet(LS_ROSTER_KEY, "{}"));
       } catch (e) {
         currentStaff = null;
@@ -1882,6 +1882,28 @@ function doGet(e) {
       return s.slice(0, 10);
     }
 
+
+    // Fix Google Sheets ISO time (e.g. 1899-12-29T19:01:44.000Z) to clean 12-hour IST time
+    function normalizeTimeDisplay(val) {
+      if (!val) return "";
+      const s = String(val).trim();
+      if (s.includes("T") || s.endsWith("Z")) {
+        const d = new Date(s);
+        if (!isNaN(d.getTime())) {
+          // Convert UTC to IST (+5h 30m)
+          const istMs = d.getTime() + (5.5 * 60 * 60 * 1000);
+          const ist = new Date(istMs);
+          let h = ist.getUTCHours();
+          const m = String(ist.getUTCMinutes()).padStart(2, "0");
+          const sec = String(ist.getUTCSeconds()).padStart(2, "0");
+          const ampm = h >= 12 ? "PM" : "AM";
+          h = h % 12 || 12;
+          return String(h).padStart(2, "0") + ":" + m + ":" + sec + " " + ampm;
+        }
+      }
+      return s;
+    }
+
     function getDisplayDate(iso) {
       const clean = normalizeDateISO(iso);
       if (!clean || !clean.includes("-")) return clean;
@@ -2256,6 +2278,7 @@ function doGet(e) {
           remoteLogs.forEach(r => {
             if (r && r.id) {
               r.date = normalizeDateISO(r.date);
+              r.time = normalizeTimeDisplay(r.time);
               map.set(r.id, r);
             }
           });
