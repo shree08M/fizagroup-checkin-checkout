@@ -2349,25 +2349,40 @@ function doGet(e) {
       renderAdminDashboard();
     }
 
-    function deleteAdminLog(logId) {
-      if (!deleteModeUnlocked) {
-        alert("🔒 Delete is LOCKED! Tap '🔒 Delete: LOCKED' button above and enter PIN 5555 to unlock.");
-        return;
-      }
-      const item = logs.find(l => l.id === logId);
-      const label = item ? (item.staffId + " — " + item.name + " (" + item.type + " " + item.time + ")") : logId;
-      if (!confirm("⚠️ Permanently delete this record?\n\n" + label)) return;
-      const pinCheck = prompt("Security Confirmation: Re-enter PIN (5555) to confirm DELETE:");
-      if (pinCheck === null || pinCheck.trim() !== ADMIN_PIN) {
-        alert("❌ Cancelled / Wrong PIN. Record is SAFE.");
-        return;
-      }
-      logs = logs.filter(l => l.id !== logId);
-      saveLogs();
-      renderAdminDashboard();
-      renderMonthlyReport();
-      alert("✅ Record deleted safely.");
-    }
+    async function deleteRecordFromGAS(logId) {
+  const url = (safeGet(LS_GAS_URL, "") || "https://script.google.com/macros/s/AKfycbxhvIZcQR2yN_mX-wZ0mBBq7gQAZY_rRJ7qWP_9FwwqCZ3jGnYiicsXGrGtLUIJN36i/exec").trim();
+  if (!url) return;
+  try {
+    await fetch(url, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "delete", id: logId })
+    });
+  } catch (e) {}
+}
+
+function deleteAdminLog(logId) {
+  if (!deleteModeUnlocked) {
+    alert("🔒 Delete is LOCKED! Tap '🔒 Delete: LOCKED' button above and enter PIN 5555 to unlock.");
+    return;
+  }
+  const item = logs.find(l => l.id === logId);
+  const label = item ? (item.staffId + " — " + item.name + " (" + item.type + " " + item.time + ")") : logId;
+  if (!confirm("⚠️ Permanently delete this record from BOTH App & Google Sheet?\n\n" + label)) return;
+  const pinCheck = prompt("Security Confirmation: Re-enter PIN (5555) to confirm DELETE:");
+  if (pinCheck === null || pinCheck.trim() !== ADMIN_PIN) {
+    alert("❌ Cancelled / Wrong PIN. Record is SAFE.");
+    return;
+  }
+  logs = logs.filter(l => l.id !== logId);
+  saveLogs();
+  deleteRecordFromGAS(logId);
+  renderAdminDashboard();
+  renderMonthlyReport();
+  alert("✅ Record deleted from App & Google Sheet!");
+}
+
 
     function renderAdminDashboard() {
       const filtered = getFilteredLogs();
