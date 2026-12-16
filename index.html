@@ -202,7 +202,7 @@
     }
     .btn-primary-full:active { transform: scale(0.98); }
 
-    /* Active Staff & Live Location Card */
+    /* Active Staff & Read-Only Live Location Card */
     .staff-banner {
       background: linear-gradient(145deg, #1e293b, #162033);
       border: 1px solid #334155;
@@ -250,6 +250,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      user-select: none;
     }
     .staff-loc-line {
       font-size: 12px;
@@ -257,6 +258,17 @@
       font-weight: 800;
       line-height: 1.35;
       flex: 1;
+    }
+    .auto-lock-tag {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #94a3b8;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid #334155;
+      padding: 4px 8px;
+      border-radius: 8px;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
     .gps-pill {
       font-size: 11px;
@@ -846,8 +858,8 @@
         </div>
 
         <div class="form-group">
-          <label>Vehicle No. / Site Name (Optional)</label>
-          <input type="text" id="loginStaffVehicle" class="form-control" placeholder="e.g. KA-19-AB-1234 or Baikampady Store" />
+          <label>Vehicle No. (Optional)</label>
+          <input type="text" id="loginStaffVehicle" class="form-control" placeholder="e.g. KA-19-AB-1234" />
         </div>
 
         <div class="form-group">
@@ -872,8 +884,8 @@
             <button id="gpsStatusBadge" class="gps-pill warn" onclick="manualRefreshGPS()">📍 Lock GPS</button>
           </div>
           <div class="gps-box">
-            <div class="staff-loc-line" id="activeLocLine">📍 Detecting location...</div>
-            <button class="btn-pill" style="padding:5px 9px; font-size:11px;" onclick="setManualSiteLocation()">✏️ Site</button>
+            <div class="staff-loc-line" id="activeLocLine">📍 Detecting live GPS location...</div>
+            <span class="auto-lock-tag">🔒 Auto GPS</span>
           </div>
         </div>
 
@@ -968,12 +980,12 @@
   <div id="gasHelpModal" class="modal-overlay hidden" onclick="closeGasHelp()">
     <div class="camera-box" style="max-width:520px; background:#fff; color:#0f172a;" onclick="event.stopPropagation()">
       <div class="cam-header" style="background:#1e3a8a; color:#fff;">
-        <span>Google Sheet Live Sync &amp; Hosting Setup</span>
+        <span>Google Sheet Live Sync Setup</span>
         <button class="btn-pill" onclick="closeGasHelp()">✕ Close</button>
       </div>
       <div style="padding:14px; font-size:12.5px; line-height:1.5;">
         <p style="font-weight:800; color:#b45309; margin-bottom:8px;">
-          Exact 10m Satellite GPS Setup: Upload this index.html to GitHub Pages (https://shree08m.github.io/...) or app.netlify.com/drop so all 30 staff phones open via https:// link.
+          To collect live punches from all 30 staff phones into one Google Sheet &amp; Admin PRO Dashboard:
         </p>
         <ol style="padding-left:18px; margin-bottom:10px; font-weight:600;">
           <li>Open Google Sheets → <b>Extensions → Apps Script</b>.</li>
@@ -1034,7 +1046,7 @@ function doGet(e) {
         <div class="sync-row">
           <button class="btn-sm" id="autoSyncBtn" onclick="toggleAutoSync()">Auto-Sync: OFF</button>
           <button class="btn-sm" onclick="toggleUrlVisibility()">Show / Hide URL</button>
-          <button class="btn-sm" onclick="openGasHelp()">📄 Script &amp; Link Setup</button>
+          <button class="btn-sm" onclick="openGasHelp()">📄 Get Script Code</button>
         </div>
         <input type="text" id="gasUrlInput" class="admin-input" placeholder="https://script.google.com/macros/s/.../exec" style="margin-bottom:8px;" />
         <div class="sync-row">
@@ -1113,7 +1125,7 @@ function doGet(e) {
                 <th>Role</th>
                 <th>Punch Type</th>
                 <th>Mobile</th>
-                <th>Vehicle / Site</th>
+                <th>Vehicle No.</th>
                 <th>GPS Location</th>
               </tr>
             </thead>
@@ -1132,7 +1144,7 @@ function doGet(e) {
                 <th>Assigned Name</th>
                 <th>Role</th>
                 <th>Mobile</th>
-                <th>Vehicle / Site</th>
+                <th>Vehicle No.</th>
                 <th>Morning IN</th>
                 <th>Evening OUT</th>
                 <th>Today Status</th>
@@ -1261,9 +1273,8 @@ function doGet(e) {
       setInterval(tick, 1000);
     }
 
-    /* ================= HYBRID GPS + NETWORK LOCATION ENGINE ================= */
+    /* ================= STRICT READ-ONLY GPS + NETWORK LOCATION ENGINE ================= */
     function initHybridLocationEngine() {
-      // Immediately start IP/Network fallback in background so location is never empty
       fetchNetworkLocationFallback();
 
       if (navigator.geolocation) {
@@ -1289,7 +1300,7 @@ function doGet(e) {
           return;
         }
         if (!silent) {
-          updateGpsUI(false, "📍 Locking...", "📍 Locking GPS coordinates...");
+          updateGpsUI(false, "📍 Locking...", "📍 Locking live GPS coordinates...");
         }
         navigator.geolocation.getCurrentPosition(
           (pos) => {
@@ -1316,18 +1327,6 @@ function doGet(e) {
 
     function manualRefreshGPS() {
       requestSatelliteGPS(false);
-    }
-
-    function setManualSiteLocation() {
-      const cur = latestGPS.place || (currentStaff && currentStaff.vehicle !== "-" ? currentStaff.vehicle : "");
-      const site = prompt("Enter Current Site / Area Name (e.g. Baikampady Yard / Kulur Store):", cur);
-      if (site === null) return;
-      const clean = site.trim();
-      if (clean) {
-        latestGPS.place = clean;
-        const coordPart = latestGPS.lat ? (" (" + latestGPS.lat + ", " + latestGPS.lng + ")") : "";
-        updateGpsUI(true, "📍 Site Set", "📍 " + clean + coordPart);
-      }
     }
 
     function onSatelliteGpsSuccess(pos) {
@@ -1357,11 +1356,9 @@ function doGet(e) {
           latestGPS.lng = Number(d.longitude).toFixed(6);
           latestGPS.acc = 1500;
           latestGPS.source = "NET";
-          if (!latestGPS.place) {
-            latestGPS.place = [d.city, d.region].filter(Boolean).join(", ");
-          }
+          latestGPS.place = [d.city, d.region].filter(Boolean).join(", ");
           const label = (latestGPS.place ? latestGPS.place + " • " : "") + latestGPS.lat + ", " + latestGPS.lng;
-          updateGpsUI(true, "📍 Net Location", "📍 " + label);
+          updateGpsUI(true, "📍 GPS Locked", "📍 " + label);
         }
       } catch (e) {
         try {
@@ -1371,15 +1368,13 @@ function doGet(e) {
             latestGPS.lat = Number(d2.latitude).toFixed(6);
             latestGPS.lng = Number(d2.longitude).toFixed(6);
             latestGPS.source = "NET";
-            if (!latestGPS.place) {
-              latestGPS.place = [d2.city, d2.region].filter(Boolean).join(", ");
-            }
+            latestGPS.place = [d2.city, d2.region].filter(Boolean).join(", ");
             const label = (latestGPS.place ? latestGPS.place + " • " : "") + latestGPS.lat + ", " + latestGPS.lng;
-            updateGpsUI(true, "📍 Net Location", "📍 " + label);
+            updateGpsUI(true, "📍 GPS Locked", "📍 " + label);
           }
         } catch (e2) {
           if (!latestGPS.lat) {
-            updateGpsUI(false, "📍 Tap GPS", "📍 Tap 'Site' to enter location or open https:// link for GPS");
+            updateGpsUI(false, "📍 Enable GPS", "📍 Turn ON phone Location (GPS) to capture attendance");
           }
         }
       }
@@ -1566,7 +1561,7 @@ function doGet(e) {
       box.innerHTML = todayLogs.map(item => {
         const locDisp = item.lat
           ? ((item.place ? item.place + " • " : "") + item.lat + ", " + item.lng)
-          : (item.place || "Location Pending");
+          : "GPS Pending";
         return `
           <div class="recent-item">
             <img class="recent-thumb" src="${item.photo}" onclick="openPhotoViewer('${item.id}')" />
@@ -1695,8 +1690,8 @@ function doGet(e) {
       ctx.fillStyle = "#38bdf8";
       ctx.font = "bold 11px sans-serif";
       const gpsTxt = latestGPS.lat
-        ? ("Loc: " + (latestGPS.place ? latestGPS.place + " | " : "") + latestGPS.lat + ", " + latestGPS.lng)
-        : ("Loc: " + (latestGPS.place || "Site Not Tagged"));
+        ? ("GPS: " + (latestGPS.place ? latestGPS.place + " | " : "") + latestGPS.lat + ", " + latestGPS.lng)
+        : "GPS: Location Not Locked";
       ctx.fillText(gpsTxt, 10, canvas.height - 12);
 
       const photoData = canvas.toDataURL("image/jpeg", 0.74);
@@ -1722,8 +1717,8 @@ function doGet(e) {
       pushRecordToGAS(record);
 
       const locAlert = record.lat
-        ? ("\nLocation: " + (record.place ? record.place + " (" : "") + record.lat + ", " + record.lng + (record.place ? ")" : ""))
-        : (record.place ? "\nSite: " + record.place : "");
+        ? ("\nGPS Location: " + (record.place ? record.place + " (" : "") + record.lat + ", " + record.lng + (record.place ? ")" : ""))
+        : "";
       alert("✅ " + currentPunchType + " SAVED!\nID: " + record.staffId + " (" + record.name + ")\nTime: " + record.time + locAlert);
     }
 
@@ -1855,7 +1850,7 @@ function doGet(e) {
         tbody.innerHTML = filtered.map((l, idx) => {
           const mapHtml = (l.lat && l.lng)
             ? `${l.place ? '<div style="font-size:11.5px; color:#0f172a; font-weight:800;">' + l.place + '</div>' : ''}<a class="map-link" target="_blank" href="https://maps.google.com/?q=${l.lat},${l.lng}">📍 ${l.lat}, ${l.lng}</a>`
-            : (l.place ? `<span style="font-weight:800;">📍 ${l.place}</span>` : '<span style="color:#94a3b8;">No GPS</span>');
+            : '<span style="color:#94a3b8;">No GPS</span>';
           const photoHtml = l.photo
             ? `<img class="log-photo" src="${l.photo}" onclick="openPhotoViewer('${l.id}')" />`
             : "-";
@@ -1915,7 +1910,7 @@ function doGet(e) {
       if (role === null) return;
       const mobile = prompt("Mobile Number:", cur.mobile === "-" ? "" : cur.mobile);
       if (mobile === null) return;
-      const vehicle = prompt("Vehicle / Site:", cur.vehicle === "-" ? "" : cur.vehicle);
+      const vehicle = prompt("Vehicle No.:", cur.vehicle === "-" ? "" : cur.vehicle);
       if (vehicle === null) return;
 
       roster[id] = {
@@ -1936,7 +1931,7 @@ function doGet(e) {
       document.getElementById("viewerImg").src = item.photo;
       const locInfo = item.lat
         ? ("📍 " + (item.place ? item.place + " (" : "") + item.lat + ", " + item.lng + (item.place ? ")" : ""))
-        : (item.place ? "📍 " + item.place : "GPS Not Available");
+        : "GPS Not Available";
       document.getElementById("viewerMeta").innerHTML =
         item.name + " (" + item.role + ") • Mobile: " + item.mobile + "<br/>" +
         "Date: " + getDisplayDate(item.date) + " | Time: " + item.time + "<br/>" + locInfo;
@@ -1968,7 +1963,7 @@ function doGet(e) {
         alert("No records to export!");
         return;
       }
-      const headers = ["Sl.No", "Date", "Time", "Staff ID", "Name", "Role", "Type", "Mobile", "Vehicle/Site", "Area/Place", "Latitude", "Longitude", "Google Maps Link"];
+      const headers = ["Sl.No", "Date", "Time", "Staff ID", "Name", "Role", "Type", "Mobile", "Vehicle No.", "Area/Place", "Latitude", "Longitude", "Google Maps Link"];
       const csvLines = [headers.join(",")];
       rows.forEach((r, i) => {
         const mapUrl = (r.lat && r.lng) ? `https://maps.google.com/?q=${r.lat},${r.lng}` : "";
