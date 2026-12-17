@@ -1227,7 +1227,7 @@ function doGet(e) {
           <button class="btn-sm" onclick="toggleUrlVisibility()">Show / Hide URL</button>
           <button class="btn-sm" onclick="openGasHelp()">📄 Get Script Code</button>
         </div>
-        <input type="text" id="gasUrlInput" class="admin-input" value="https://script.google.com/macros/s/AKfycbxwTB5iF7Op_yJdJFQgO2BkexD76FW3PTZKy9DT5LG3AtHAFbnZiLpiQUDE3h2wZpW3vA/exec" placeholder="https://script.google.com/macros/s/.../exec" style="margin-bottom:8px;" />
+        <input type="text" id="gasUrlInput" class="admin-input" placeholder="https://script.google.com/macros/s/.../exec" style="margin-bottom:8px;" />
         <div class="sync-row">
           <button class="btn-sm btn-blue" onclick="connectAndSync()">Sync All Devices Now</button>
           <span id="syncStatusText" style="font-size:12px; font-weight:800; color:#15803d;">Local Mode Ready • Showing saved device records</span>
@@ -1433,7 +1433,6 @@ function doGet(e) {
     const LS_ROSTER_KEY = "fg_staff_roster_v4";
     const LS_GAS_URL = "fg_gas_webapp_url_v4";
     const LS_QUEUE_KEY = "fg_sync_queue_v4";
-    const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbxwTB5iF7Op_yJdJFQgO2BkexD76FW3PTZKy9DT5LG3AtHAFbnZiLpiQUDE3h2wZpW3vA/exec";
 
     const SHIFT_START_MIN = 7 * 60 + 40;
     const SHIFT_END_MIN = 19 * 60;
@@ -1492,7 +1491,7 @@ function doGet(e) {
       updateCloudBadgeUI();
       initHybridLocationEngine();
 
-      const savedUrl = safeGet(LS_GAS_URL, "") || DEFAULT_GAS_URL;
+      const savedUrl = safeGet(LS_GAS_URL, "");
       const urlInput = document.getElementById("gasUrlInput");
       if (urlInput) urlInput.value = savedUrl;
 
@@ -2242,7 +2241,7 @@ function doGet(e) {
     }
 
     async function flushSyncQueue() {
-      const url = (safeGet(LS_GAS_URL, "") || DEFAULT_GAS_URL).trim();
+      const url = (safeGet(LS_GAS_URL, "") || "").trim();
       if (!url || syncQueue.length === 0) {
         updateCloudBadgeUI();
         return;
@@ -2272,7 +2271,7 @@ function doGet(e) {
       document.getElementById("filterDate").value = getTodayISO();
       document.getElementById("monthlyReportMonth").value = getCurrentMonthISO();
       const urlBox = document.getElementById("gasUrlInput");
-      const savedUrl = safeGet(LS_GAS_URL, "") || DEFAULT_GAS_URL;
+      const savedUrl = safeGet(LS_GAS_URL, "");
       if (urlBox && !urlBox.value.trim() && savedUrl) urlBox.value = savedUrl;
       renderAdminDashboard();
       if ((urlBox && urlBox.value.trim()) || savedUrl) {
@@ -2330,7 +2329,7 @@ function doGet(e) {
 
     async function connectAndSync(silent) {
       const urlBox = document.getElementById("gasUrlInput");
-      const url = (urlBox ? urlBox.value : (safeGet(LS_GAS_URL, "") || DEFAULT_GAS_URL)).trim();
+      const url = (urlBox ? urlBox.value : safeGet(LS_GAS_URL, "")).trim();
       safeSet(LS_GAS_URL, url);
       updateCloudBadgeUI();
 
