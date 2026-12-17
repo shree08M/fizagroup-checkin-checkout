@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Fiza Group — PRO Attendance & Payroll</title>
+<style>
+  :root {
+    --navy: #0f294a;
+    --navy-2: #173b68;
+    --blue: #1d4ed8;
+    --sky: #eff6ff;
+    --sky-border: #bfdbfe;
+    --bg: #f3f6fb;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #cbd5e1;
+    --green: #15803d;
+    --green-bg: #dcfce7;
+    --red: #b91c1c;
+    --red-bg: #fee2e2;
+    --amber: #b45309;
+    --amber-bg: #fef3c7;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+  }
+  .topbar {
+    background: linear-gradient(135deg, var(--navy), var(--navy-2));
+    color: #fff;
+    padding: 16px;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    box-shadow: 0 2px 10px rgba(15, 41, 74, 0.2);
+  }
+  .topbar-inner {
+    max-width: 1120px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .logo-box {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    background: var(--blue);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .brand-title { font-weight: 800; font-size: 17px; line-height: 1.2; }
+  .brand-sub { font-size: 12px; opacity: 0.9; margin-top: 3px; }
+  .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .live-pill {
+    background: #16a34a;
+    color: #fff;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .btn {
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    padding: 9px 14px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .btn:hover { filter: brightness(0.98); }
+  .btn-primary { background: var(--blue); color: #fff; border-color: var(--blue); }
+  .btn-dark { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .btn-green { background: var(--green); color: #fff; border-color: var(--green); }
+  .btn-red { background: var(--red); color: #fff; border-color: var(--red); }
+  .btn-sm { padding: 6px 10px; font-size: 12px; }
+
+  .container { max-width: 1120px; margin: 16px auto; padding: 0 14px 48px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 14px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+  }
+  .card-title { margin: 0 0 12px; font-size: 16px; font-weight: 800; color: var(--navy); }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  @media (min-width: 768px) { .grid-4 { grid-template-columns: repeat(4, 1fr); } }
+
+  .kpi {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 12px;
+    text-align: center;
+  }
+  .kpi-val { font-size: 28px; font-weight: 900; line-height: 1.1; }
+  .kpi-lbl { font-size: 11px; font-weight: 800; color: var(--muted); margin-top: 6px; letter-spacing: 0.4px; }
+  .c-blue { color: var(--blue); }
+  .c-green { color: var(--green); }
+  .c-red { color: var(--red); }
+  .c-amber { color: var(--amber); }
+
+  label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 5px; }
+  input, select, textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 14px;
+    background: #fff;
+    color: var(--text);
+  }
+  .row-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+
+  .status-banner {
+    padding: 9px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    margin-top: 10px;
+    background: var(--sky);
+    border: 1px solid var(--sky-border);
+    color: var(--navy);
+  }
+  .status-ok { background: var(--green-bg); border-color: #86efac; color: var(--green); }
+  .status-err { background: var(--red-bg); border-color: #fca5a5; color: var(--red); }
+  .status-warn { background: var(--amber-bg); border-color: #fcd34d; color: var(--amber); }
+
+  .tab-stack { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+  .tab-btn {
+    width: 100%;
+    text-align: center;
+    padding: 12px 14px;
+    border-radius: 10px;
+    font-weight: 800;
+    font-size: 14px;
+    border: 1px solid var(--navy);
+    background: #fff;
+    color: var(--navy);
+    cursor: pointer;
+  }
+  .tab-btn.active { background: var(--navy); color: #fff; }
+
+  .table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: #fff;
+  }
+  table { width: 100%; border-collapse: collapse; min-width: 720px; font-size: 13px; }
+  th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; vertical-align: middle; }
+  th { background: var(--sky); color: var(--navy); font-weight: 800; }
+  tr:nth-child(even) td { background: #f8fafc; }
+
+  .badge {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+  }
+  .b-in { background: var(--green-bg); color: var(--green); }
+  .b-out { background: var(--red-bg); color: var(--red); }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 60;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    background: #fff;
+    border-radius: 12px;
+    max-width: 560px;
+    width: 100%;
+    padding: 18px;
+    border: 1px solid var(--border);
+    max-height: 88vh;
+    overflow-y: auto;
+  }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .hidden { display: none !important; }
+
+  @media print {
+    .topbar, .no-print, .tab-stack, .modal-backdrop { display: none !important; }
+    body { background: #fff; }
+    .card { border: none; box-shadow: none; padding: 0; }
+    table { min-width: 0; font-size: 11px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="logo-box">FG</div>
+      <div>
+        <div class="brand-title" id="headerTitle">FIZA GROUP — STAFF CHECK-IN / CHECK-OUT</div>
+        <div class="brand-sub">Shift: 07:40 AM – 07:00 PM (11h 20m) • 2 Sunday Off (28 Days) • Driver: ₹28,000 | Operator: ₹28,000</div>
+      </div>
+    </div>
+    <div class="top-actions no-print">
+      <span class="live-pill" id="liveClock">LIVE • --:--</span>
+      <button class="btn btn-sm" id="btnSwitchMode" onclick="toggleScreenMode()">Admin PRO (5555)</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <!-- STAFF SCREEN -->
+  <section id="staffScreen">
+    <div class="card">
+      <h2 class="card-title">Staff Attendance Punch (IST)</h2>
+      <div class="grid-2">
+        <div>
+          <label for="staffSelect">Staff / Driver / Operator</label>
+          <select id="staffSelect" onchange="onStaffSelectChange()"></select>
+        </div>
+        <div>
+          <label for="punchType">Punch Type</label>
+          <select id="punchType">
+            <option value="CHECK-IN">CHECK-IN</option>
+            <option value="CHECK-OUT">CHECK-OUT</option>
+          </select>
+        </div>
+        <div>
+          <label for="punchVehicle">Vehicle / Unit</label>
+          <input id="punchVehicle" type="text" placeholder="e.g. KA-19 / Weighbridge" />
+        </div>
+        <div>
+          <label for="punchPlace">Location / Place</label>
+          <input id="punchPlace" type="text" value="Mangaluru" />
+        </div>
+      </div>
+      <div class="row-actions">
+        <button class="btn btn-green" onclick="submitPunch()">Submit Punch</button>
+        <button class="btn" onclick="captureGps()">Get GPS</button>
+        <span id="gpsReadout" style="font-size:12px; color:var(--muted);">GPS: Not captured</span>
+      </div>
+      <div id="staffMsg" class="status-banner hidden"></div>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title">Recent Punches (Live Sync)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Sl</th>
+              <th>Date</th>
+              <th>Time (IST)</th>
+              <th>Staff ID</th>
+              <th>Name</th>
+              <th>Role</th>
+              <th>Type</th>
+              <th>Vehicle</th>
+              <th>Place</th>
+            </tr>
+          </thead>
+          <tbody id="staffRecentBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ADMIN PRO SCREEN -->
+  <section id="adminScreen" class="hidden">
+    <div class="card no-print">
+      <h2 class="card-title">Google Apps Script Server Connection</h2>
+      <div class="row-actions" style="margin-top:0;">
+        <button class="btn btn-sm" id="btnAutoSync" onclick="toggleAutoSync()">Auto-Sync: OFF</button>
+        <button class="btn btn-sm" onclick="toggleUrlVisibility()">Show / Hide URL</button>
+        <button class="btn btn-sm" onclick="openModal('scriptModal')">Get Script Code</button>
+      </div>
+      <div style="margin-top:10px;">
+        <input id="scriptUrlInput" type="password" value="https://script.google.com/macros/s/AKfycbzqKPiTrHxU-QXTOSbF6A0rNEZaFaBIUOwJzVsdou6T75bJls7Jd3I5F1ZDfcJGFJ0LHA/exec" />
+      </div>
+      <div class="row-actions">
+        <button class="btn btn-primary" onclick="connectAndSync(true)">Connect &amp; Sync</button>
+        <span id="syncStatusText" style="font-size:13px; font-weight:700; color:var(--blue);">Ready</span>
+      </div>
+    </div>
+
+    <div class="grid-4" style="margin-bottom:14px;">
+      <div class="kpi">
+        <div class="kpi-val c-blue" id="kpiFiltered">0</div>
+        <div class="kpi-lbl">FILTERED PUNCHES</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-val c-green" id="kpiIn">0</div>
+        <div class="kpi-lbl">CHECK-IN COUNT</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-val c-red" id="kpiOut">0</div>
+        <div class="kpi-lbl">CHECK-OUT COUNT</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-val c-amber" id="kpiPresent">0 / 30</div>
+        <div class="kpi-lbl">TODAY PRESENT</div>
+      </div>
+    </div>
+
+    <div class="tab-stack no-print">
+      <button class="tab-btn active" id="tabBtn1" onclick="switchAdminTab(1)">1. Live Attendance Logs</button>
+      <button class="tab-btn" id="tabBtn2" onclick="switchAdminTab(2)">2. Staff Master &amp; Salary (FG01–FG30)</button>
+      <button class="tab-btn" id="tabBtn3" onclick="switchAdminTab(3)">3. Driver &amp; Operator Monthly Salary</button>
+    </div>
+
+    <!-- TAB 1: LOGS -->
+    <div class="card" id="adminTab1">
+      <div class="grid-2 no-print">
+        <div>
+          <label for="filterSearch">Search ID (FG01), Name, Mobile, Vehicle, Place</label>
+          <input id="filterSearch" type="text" oninput="renderAdminLogs()" placeholder="Type to filter..." />
+        </div>
+        <div>
+          <label for="filterRole">Role Filter</label>
+          <select id="filterRole" onchange="renderAdminLogs()">
+            <option value="">All Roles (Drivers, Operators, Store...)</option>
+            <option value="DRIVER">DRIVER</option>
+            <option value="OPERATOR">OPERATOR</option>
+            <option value="STORE KEEPER">STORE KEEPER</option>
+            <option value="SUPERVISOR">SUPERVISOR</option>
+          </select>
+        </div>
+        <div>
+          <label for="filterDate">Date</label>
+          <input id="filterDate" type="date" onchange="renderAdminLogs()" />
+        </div>
+        <div>
+          <label for="filterType">Status (In &amp; Out)</label>
+          <select id="filterType" onchange="renderAdminLogs()">
+            <option value="">All Status (In &amp; Out)</option>
+            <option value="CHECK-IN">CHECK-IN</option>
+            <option value="CHECK-OUT">CHECK-OUT</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row-actions no-print">
+        <button class="btn btn-primary" onclick="connectAndSync(true)">Refresh Live Data</button>
+        <button class="btn" onclick="clearFilters()">Clear Filters</button>
+        <button class="btn btn-green" onclick="exportCsv()">Export Daily Excel</button>
+        <button class="btn btn-dark" onclick="window.print()">Print Daily A4</button>
+        <button class="btn" id="btnLockDelete" onclick="toggleDeleteLock()">🔒 Delete: LOCKED</button>
+      </div>
+
+      <div class="table-wrap" style="margin-top:12px;">
+        <table>
+          <thead>
+            <tr>
+              <th>Sl. No.</th>
+              <th>Date</th>
+              <th>Time</th>
+              <th>Staff ID</th>
+              <th>Name</th>
+              <th>Role</th>
+              <th>Type</th>
+              <th>Mobile</th>
+              <th>Vehicle</th>
+              <th>Place</th>
+              <th class="no-print">Action</th>
+            </tr>
+          </thead>
+          <tbody id="adminLogsBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 2: STAFF MASTER -->
+    <div class="card hidden" id="adminTab2">
+      <h3 class="card-title">Staff Master &amp; Monthly Salary (FG01–FG30)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Staff ID</th>
+              <th>Name</th>
+              <th>Role</th>
+              <th>Mobile</th>
+              <th>Monthly Salary (₹)</th>
+            </tr>
+          </thead>
+          <tbody id="staffMasterBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 3: DRIVER & OPERATOR PAYROLL -->
+    <div class="card hidden" id="adminTab3">
+      <h3 class="card-title">Driver &amp; Operator Monthly Salary (28-Day Cycle)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Staff ID</th>
+              <th>Name</th>
+              <th>Role</th>
+              <th>Present Days</th>
+              <th>Base Salary (₹)</th>
+              <th>Estimated Pay (₹)</th>
+            </tr>
+          </thead>
+          <tbody id="payrollBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- PIN MODAL -->
+<div class="modal-backdrop" id="pinModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 style="margin:0; font-size:16px;">Admin PRO PIN Verification</h3>
+      <button class="btn btn-sm" onclick="closeModal('pinModal')">✕ Close</button>
+    </div>
+    <label for="pinInput">Enter Admin PRO PIN (5555)</label>
+    <input id="pinInput" type="password" inputmode="numeric" maxlength="6" placeholder="••••" />
+    <div id="pinErr" class="status-banner status-err hidden">Invalid PIN. Use 5555.</div>
+    <div class="row-actions">
+      <button class="btn btn-primary" onclick="verifyPin()">Unlock</button>
+      <button class="btn" onclick="closeModal('pinModal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- SCRIPT CODE MODAL -->
+<div class="modal-backdrop" id="scriptModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 style="margin:0; font-size:16px;">Google Apps Script Code (Version 7 Ready)</h3>
+      <button class="btn btn-sm" onclick="closeModal('scriptModal')">✕ Close</button>
+    </div>
+    <p style="font-size:13px; color:var(--muted); margin-top:0;">
+      Paste in Google Sheets → Extensions → Apps Script, then Deploy → New deployment → Web app (Execute as: Me, Who has access: Anyone).
+    </p>
+    <textarea id="scriptCodeArea" rows="12" readonly style="font-family:monospace; font-size:12px;"></textarea>
+    <div class="row-actions">
+      <button class="btn btn-green" onclick="copyScriptCode()">Copy Script Code</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const ADMIN_PIN = '5555';
+const TIME_ZONE = 'Asia/Kolkata';
+const DEFAULT_URL = 'https://script.google.com/macros/s/AKfycbzqKPiTrHxU-QXTOSbF6A0rNEZaFaBIUOwJzVsdou6T75bJls7Jd3I5F1ZDfcJGFJ0LHA/exec';
+const STORAGE_URL_KEY = 'fg_pro_script_url_v7';
+const STORAGE_LOGS_KEY = 'fg_pro_logs_cache_v7';
+
+const STAFF_LIST = [
+  { id: 'FG01', name: 'Shreekanth Muttagi', role: 'STORE KEEPER', mobile: '7975931925', salary: 24000 },
+  { id: 'FG02', name: 'Hasan', role: 'STORE KEEPER', mobile: '9000000002', salary: 22000 },
+  { id: 'FG03', name: 'Ramesh Naik', role: 'DRIVER', mobile: '9000000003', salary: 28000 },
+  { id: 'FG04', name: 'Santosh Shetty', role: 'DRIVER', mobile: '9000000004', salary: 28000 },
+  { id: 'FG05', name: 'Prakash Poojary', role: 'OPERATOR', mobile: '9000000005', salary: 28000 },
+  { id: 'FG06', name: 'Manjunath Gowda', role: 'OPERATOR', mobile: '9000000006', salary: 28000 },
+  { id: 'FG07', name: 'Vinayak Kulkarni', role: 'SUPERVISOR', mobile: '9000000007', salary: 26000 },
+  { id: 'FG08', name: 'Deepak Kamath', role: 'DRIVER', mobile: '9000000008', salary: 28000 },
+  { id: 'FG09', name: 'Suresh Hegde', role: 'OPERATOR', mobile: '9000000009', salary: 28000 },
+  { id: 'FG10', name: 'Naveen Kumar', role: 'DRIVER', mobile: '9000000010', salary: 28000 }
+];
+for (let n = STAFF_LIST.length + 1; n <= 30; n++) {
+  const code = 'FG' + String(n).padStart(2, '0');
+  const role = n % 2 === 0 ? 'OPERATOR' : 'DRIVER';
+  STAFF_LIST.push({ id: code, name: 'Staff ' + code, role, mobile: '900000' + String(n).padStart(4, '0'), salary: 28000 });
+}
+
+let logs = [];
+let deleteUnlocked = false;
+let autoSyncTimer = null;
+let pendingPinAction = null;
+let currentGps = { lat: '', lng: '' };
+
+function istTodayIso() {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: TIME_ZONE, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+}
+
+function istTimeString() {
+  return new Intl.DateTimeFormat('en-US', {
+    timeZone: TIME_ZONE,
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: true
+  }).format(new Date()).toUpperCase();
+}
+
+function updateClock() {
+  const nowStr = new Intl.DateTimeFormat('en-IN', {
+    timeZone: TIME_ZONE,
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true
+  }).format(new Date());
+  document.getElementById('liveClock').textContent = 'LIVE • ' + nowStr;
+}
+
+function normalizeDate(val) {
+  if (!val) return '';
+  const s = String(val).trim();
+  if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+  const m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+  if (m) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+  return s;
+}
+
+function normalizeLogItem(raw, idx) {
+  return {
+    id: String(raw.id || raw.ID || ('ROW_' + (idx + 1))).trim(),
+    date: normalizeDate(raw.date || raw.Date || istTodayIso()),
+    time: String(raw.time || raw.Time || '').trim(),
+    staffId: String(raw.staffId || raw.staff_id || raw.StaffId || '').trim().toUpperCase(),
+    name: String(raw.name || raw.Name || '').trim(),
+    role: String(raw.role || raw.Role || '').trim().toUpperCase(),
+    type: String(raw.type || raw.Type || '').trim().toUpperCase(),
+    mobile: String(raw.mobile || raw.Mobile || '').trim(),
+    vehicle: String(raw.vehicle || raw.Vehicle || '').trim(),
+    lat: String(raw.lat || raw.Lat || ''),
+    lng: String(raw.lng || raw.Lng || ''),
+    place: String(raw.place || raw.Place || 'Mangaluru').trim(),
+    photo: ''
+  };
+}
+
+function saveCache() {
+  try { localStorage.setItem(STORAGE_LOGS_KEY, JSON.stringify(logs)); } catch (_) {}
+}
+
+function loadCache() {
+  try {
+    const saved = localStorage.getItem(STORAGE_LOGS_KEY);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (Array.isArray(parsed)) logs = parsed.map(normalizeLogItem);
+    }
+  } catch (_) {}
+}
+
+function getScriptUrl() {
+  const input = document.getElementById('scriptUrlInput');
+  const val = (input ? input.value : '').trim() || DEFAULT_URL;
+  try { localStorage.setItem(STORAGE_URL_KEY, val); } catch (_) {}
+  return val;
+}
+
+function setSyncStatus(text, type = 'info') {
+  const el = document.getElementById('syncStatusText');
+  if (!el) return;
+  el.textContent = text;
+  el.style.color = type === 'err' ? 'var(--red)' : (type === 'warn' ? 'var(--amber)' : 'var(--blue)');
+}
+
+async function connectAndSync(showFeedback = true) {
+  const url = getScriptUrl();
+  if (!url || !url.includes('/exec')) {
+    setSyncStatus('Enter valid /exec URL', 'err');
+    return;
+  }
+  setSyncStatus('Connecting & syncing...', 'info');
+  try {
+    const res = await fetch(url, { method: 'GET', cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    const arr = Array.isArray(data) ? data : (Array.isArray(data.rows) ? data.rows : (Array.isArray(data.logs) ? data.logs : []));
+    logs = arr.map(normalizeLogItem);
+    saveCache();
+    renderAll();
+    setSyncStatus(`Connected • ${logs.length} records synced`, 'info');
+    if (showFeedback) {
+      const msg = document.getElementById('staffMsg');
+      if (msg) {
+        msg.className = 'status-banner status-ok';
+        msg.textContent = `Synced ${logs.length} live records from Google Sheet.`;
+        msg.classList.remove('hidden');
+      }
+    }
+  } catch (err) {
+    renderAll();
+    setSyncStatus('Sync warning: ' + err.message + ' (Showing local cache)', 'warn');
+  }
+}
+
+function toggleAutoSync() {
+  const btn = document.getElementById('btnAutoSync');
+  if (autoSyncTimer) {
+    clearInterval(autoSyncTimer);
+    autoSyncTimer = null;
+    btn.textContent = 'Auto-Sync: OFF';
+  } else {
+    btn.textContent = 'Auto-Sync: ON (30s)';
+    connectAndSync(false);
+    autoSyncTimer = setInterval(() => connectAndSync(false), 30000);
+  }
+}
+
+function toggleUrlVisibility() {
+  const inp = document.getElementById('scriptUrlInput');
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+}
+
+function captureGps() {
+  const out = document.getElementById('gpsReadout');
+  if (!navigator.geolocation) {
+    out.textContent = 'GPS: Unsupported on device';
+    return;
+  }
+  out.textContent = 'GPS: Fetching...';
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      currentGps.lat = pos.coords.latitude.toFixed(6);
+      currentGps.lng = pos.coords.longitude.toFixed(6);
+      out.textContent = `GPS: ${currentGps.lat}, ${currentGps.lng}`;
+    },
+    () => { out.textContent = 'GPS: Permission denied / unavailable'; },
+    { enableHighAccuracy: true, timeout: 8000 }
+  );
+}
+
+function populateStaffSelect() {
+  const sel = document.getElementById('staffSelect');
+  sel.innerHTML = STAFF_LIST.map(s => `<option value="${s.id}">${s.id} — ${s.name} (${s.role})</option>`).join('');
+}
+
+function onStaffSelectChange() {}
+
+async function submitPunch() {
+  const staffId = document.getElementById('staffSelect').value;
+  const staff = STAFF_LIST.find(s => s.id === staffId) || STAFF_LIST[0];
+  const type = document.getElementById('punchType').value;
+  const vehicle = document.getElementById('punchVehicle').value.trim();
+  const place = document.getElementById('punchPlace').value.trim() || 'Mangaluru';
+  const msg = document.getElementById('staffMsg');
+
+  const record = {
+    id: 'P' + Date.now(),
+    date: istTodayIso(),
+    time: istTimeString(),
+    staffId: staff.id,
+    name: staff.name,
+    role: staff.role,
+    type,
+    mobile: staff.mobile,
+    vehicle,
+    lat: currentGps.lat,
+    lng: currentGps.lng,
+    place,
+    photo: ''
+  };
+
+  logs.unshift(record);
+  saveCache();
+  renderAll();
+
+  msg.className = 'status-banner status-ok';
+  msg.textContent = `Recorded ${type} for ${staff.id} (${staff.name}) at ${record.time} IST.`;
+  msg.classList.remove('hidden');
+
+  const url = getScriptUrl();
+  if (url) {
+    try {
+      await fetch(url, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(record)
+      });
+    } catch (_) {}
+  }
+}
+
+function toggleScreenMode() {
+  const adminVisible = !document.getElementById('adminScreen').classList.contains('hidden');
+  if (adminVisible) {
+    document.getElementById('adminScreen').classList.add('hidden');
+    document.getElementById('staffScreen').classList.remove('hidden');
+    document.getElementById('headerTitle').textContent = 'FIZA GROUP — STAFF CHECK-IN / CHECK-OUT';
+    document.getElementById('btnSwitchMode').textContent = 'Admin PRO (5555)';
+  } else {
+    requestPin(() => {
+      document.getElementById('staffScreen').classList.add('hidden');
+      document.getElementById('adminScreen').classList.remove('hidden');
+      document.getElementById('headerTitle').textContent = 'FIZA GROUP — PRO ADMIN & DRIVER/OPERATOR PAYROLL';
+      document.getElementById('btnSwitchMode').textContent = '← Staff Screen';
+      renderAll();
+      connectAndSync(false);
+    });
+  }
+}
+
+function toggleDeleteLock() {
+  if (deleteUnlocked) {
+    deleteUnlocked = false;
+    document.getElementById('btnLockDelete').textContent = '🔒 Delete: LOCKED';
+    renderAdminLogs();
+  } else {
+    requestPin(() => {
+      deleteUnlocked = true;
+      document.getElementById('btnLockDelete').textContent = '🔓 Delete: UNLOCKED';
+      renderAdminLogs();
+    });
+  }
+}
+
+function requestPin(actionFn) {
+  pendingPinAction = actionFn;
+  document.getElementById('pinInput').value = '';
+  document.getElementById('pinErr').classList.add('hidden');
+  openModal('pinModal');
+  setTimeout(() => document.getElementById('pinInput').focus(), 100);
+}
+
+function verifyPin() {
+  const entered = document.getElementById('pinInput').value.trim();
+  if (entered === ADMIN_PIN) {
+    closeModal('pinModal');
+    const fn = pendingPinAction;
+    pendingPinAction = null;
+    if (typeof fn === 'function') fn();
+  } else {
+    document.getElementById('pinErr').classList.remove('hidden');
+  }
+}
+
+async function deleteRowById(id) {
+  if (!deleteUnlocked) {
+    requestPin(() => deleteRowById(id));
+    return;
+  }
+  logs = logs.filter(r => r.id !== id);
+  saveCache();
+  renderAll();
+
+  const url = getScriptUrl();
+  if (url) {
+    try {
+      await fetch(url, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'delete', id })
+      });
+    } catch (_) {}
+  }
+}
+
+function switchAdminTab(tabNum) {
+  [1, 2, 3].forEach(n => {
+    document.getElementById('adminTab' + n).classList.toggle('hidden', n !== tabNum);
+    document.getElementById('tabBtn' + n).classList.toggle('active', n === tabNum);
+  });
+}
+
+function getFilteredLogs() {
+  const q = (document.getElementById('filterSearch').value || '').trim().toLowerCase();
+  const role = (document.getElementById('filterRole').value || '').trim().toUpperCase();
+  const date = (document.getElementById('filterDate').value || '').trim();
+  const type = (document.getElementById('filterType').value || '').trim().toUpperCase();
+
+  return logs.filter(r => {
+    if (role && r.role !== role) return false;
+    if (date && r.date !== date) return false;
+    if (type && r.type !== type) return false;
+    if (q) {
+      const hay = `${r.staffId} ${r.name} ${r.mobile} ${r.vehicle} ${r.place} ${r.role}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+function clearFilters() {
+  document.getElementById('filterSearch').value = '';
+  document.getElementById('filterRole').value = '';
+  document.getElementById('filterDate').value = istTodayIso();
+  document.getElementById('filterType').value = '';
+  renderAdminLogs();
+}
+
+function renderKpis(filtered) {
+  const today = istTodayIso();
+  const inCount = filtered.filter(r => r.type === 'CHECK-IN').length;
+  const outCount = filtered.filter(r => r.type === 'CHECK-OUT').length;
+  const presentIds = new Set(logs.filter(r => r.date === today && r.type === 'CHECK-IN').map(r => r.staffId));
+
+  document.getElementById('kpiFiltered').textContent = filtered.length;
+  document.getElementById('kpiIn').textContent = inCount;
+  document.getElementById('kpiOut').textContent = outCount;
+  document.getElementById('kpiPresent').textContent = `${presentIds.size} / ${STAFF_LIST.length}`;
+}
+
+function renderStaffRecent() {
+  const body = document.getElementById('staffRecentBody');
+  const top = logs.slice(0, 15);
+  if (!top.length) {
+    body.innerHTML = '<tr><td colspan="9" style="text-align:center; color:var(--muted);">No punches recorded yet.</td></tr>';
+    return;
+  }
+  body.innerHTML = top.map((r, idx) => `
+    <tr>
+      <td>${idx + 1}</td>
+      <td>${r.date}</td>
+      <td>${r.time}</td>
+      <td><strong>${r.staffId}</strong></td>
+      <td>${r.name}</td>
+      <td>${r.role}</td>
+      <td><span class="badge ${r.type === 'CHECK-OUT' ? 'b-out' : 'b-in'}">${r.type || 'CHECK-IN'}</span></td>
+      <td>${r.vehicle || '-'}</td>
+      <td>${r.place || '-'}</td>
+    </tr>
+  `).join('');
+}
+
+function renderAdminLogs() {
+  const filtered = getFilteredLogs();
+  renderKpis(filtered);
+  const body = document.getElementById('adminLogsBody');
+  if (!filtered.length) {
+    body.innerHTML = '<tr><td colspan="11" style="text-align:center; color:var(--muted);">No matching attendance records.</td></tr>';
+    return;
+  }
+  body.innerHTML = filtered.map((r, idx) => `
+    <tr>
+      <td>${idx + 1}</td>
+      <td>${r.date}</td>
+      <td>${r.time}</td>
+      <td><strong>${r.staffId}</strong></td>
+      <td>${r.name}</td>
+      <td>${r.role}</td>
+      <td><span class="badge ${r.type === 'CHECK-OUT' ? 'b-out' : 'b-in'}">${r.type || 'CHECK-IN'}</span></td>
+      <td>${r.mobile || '-'}</td>
+      <td>${r.vehicle || '-'}</td>
+      <td>${r.place || '-'}</td>
+      <td class="no-print">
+        <button class="btn btn-red btn-sm" onclick="deleteRowById('${r.id.replace(/'/g, '')}')">Del</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function renderStaffMasterAndPayroll() {
+  const masterBody = document.getElementById('staffMasterBody');
+  masterBody.innerHTML = STAFF_LIST.map(s => `
+    <tr>
+      <td><strong>${s.id}</strong></td>
+      <td>${s.name}</td>
+      <td>${s.role}</td>
+      <td>${s.mobile}</td>
+      <td>₹${s.salary.toLocaleString('en-IN')}</td>
+    </tr>
+  `).join('');
+
+  const payrollBody = document.getElementById('payrollBody');
+  const driversAndOps = STAFF_LIST.filter(s => s.role === 'DRIVER' || s.role === 'OPERATOR');
+  payrollBody.innerHTML = driversAndOps.map(s => {
+    const presentDays = new Set(logs.filter(r => r.staffId === s.id && r.type === 'CHECK-IN').map(r => r.date)).size;
+    const estPay = Math.round((presentDays / 28) * s.salary);
+    return `
+      <tr>
+        <td><strong>${s.id}</strong></td>
+        <td>${s.name}</td>
+        <td>${s.role}</td>
+        <td>${presentDays}</td>
+        <td>₹${s.salary.toLocaleString('en-IN')}</td>
+        <td><strong>₹${estPay.toLocaleString('en-IN')}</strong></td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function renderAll() {
+  renderStaffRecent();
+  renderAdminLogs();
+  renderStaffMasterAndPayroll();
+}
+
+function exportCsv() {
+  const rows = getFilteredLogs();
+  const headers = ['Sl.No', 'Date', 'Time', 'Staff ID', 'Name', 'Role', 'Type', 'Mobile', 'Vehicle', 'Place'];
+  const lines = [headers.join(',')];
+  rows.forEach((r, i) => {
+    const vals = [i + 1, r.date, r.time, r.staffId, r.name, r.role, r.type, r.mobile, r.vehicle, r.place]
+      .map(v => `"${String(v || '').replace(/"/g, '""')}"`);
+    lines.push(vals.join(','));
+  });
+  const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = `Fiza_Group_Attendance_${istTodayIso()}.csv`;
+  link.click();
+}
+
+function openModal(id) {
+  if (id === 'scriptModal') {
+    document.getElementById('scriptCodeArea').value = `const SHEET_NAME = 'Logs';
+const TIME_ZONE = 'Asia/Kolkata';
+
+function jsonOut_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function doGet(e) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName(SHEET_NAME) || ss.insertSheet(SHEET_NAME);
+  var values = sheet.getDataRange().getValues();
+  var rows = [];
+  if (values.length > 1) {
+    var headers = values[0];
+    for (var i = 1; i < values.length; i++) {
+      var item = {};
+      for (var j = 0; j < headers.length; j++) {
+        var key = String(headers[j] || '').trim();
+        if (key) item[key] = key === 'photo' ? '' : values[i][j];
+      }
+      if (!item.id) item.id = 'ROW_' + (i + 1);
+      rows.push(item);
+    }
+  }
+  return jsonOut_({ status: 'ok', rows: rows, logs: rows });
+}
+
+function doPost(e) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName(SHEET_NAME) || ss.insertSheet(SHEET_NAME);
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(['id','date','time','staffId','name','role','type','mobile','vehicle','lat','lng','place','photo']);
+  }
+  var d = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+  if (d.action === 'delete') {
+    var data = sheet.getDataRange().getValues();
+    for (var i = data.length - 1; i >= 1; i--) {
+      if (String(data[i][0]).trim() === String(d.id || '').trim()) {
+        sheet.deleteRow(i + 1);
+        return jsonOut_({ status: 'deleted', id: d.id });
+      }
+    }
+    return jsonOut_({ status: 'not_found', id: d.id });
+  }
+  sheet.appendRow([d.id || ('P' + Date.now()), d.date || '', d.time || '', d.staffId || '', d.name || '', d.role || '', d.type || '', d.mobile || '', d.vehicle || '', d.lat || '', d.lng || '', d.place || '', d.photo || '']);
+  return jsonOut_({ status: 'ok' });
+}`;
+  }
+  document.getElementById(id).classList.add('open');
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+function copyScriptCode() {
+  const ta = document.getElementById('scriptCodeArea');
+  ta.select();
+  document.execCommand('copy');
+}
+
+(function init() {
+  populateStaffSelect();
+  try {
+    const savedUrl = localStorage.getItem(STORAGE_URL_KEY);
+    if (savedUrl) document.getElementById('scriptUrlInput').value = savedUrl;
+  } catch (_) {}
+  document.getElementById('filterDate').value = istTodayIso();
+  loadCache();
+  updateClock();
+  setInterval(updateClock, 15000);
+  renderAll();
+})();
+</script>
+</body>
+</html>
