@@ -272,15 +272,33 @@
   <!-- ================= STAFF PORTAL ================= -->
   <div id="staffView">
     <div class="card">
-      <div class="grid grid-2">
-        <div>
-          <label for="staffSelect">Select Staff ID / Name</label>
-          <select id="staffSelect"></select>
-        </div>
-        <div style="display:flex; align-items:flex-end;">
-          <button class="btn btn-ghost" style="width:100%;" id="btnRefreshGps">📍 Refresh Live GPS</button>
+      <!-- SECURE STAFF LOGIN (ANTI-MISUSE: ID + PIN + 1 PHONE DEVICE LOCK) -->
+      <div id="staffLoginBox" style="background:#0f172a; border:1px solid #334155; border-radius:14px; padding:16px; margin-bottom:14px;">
+        <div style="font-size:14.5px; font-weight:800; color:#38bdf8; margin-bottom:4px;">🔒 Staff Secure Login (No Proxy / Anti-Misuse)</div>
+        <div style="font-size:11.5px; color:#94a3b8; margin-bottom:12px;">Enter your Staff ID &amp; 4-digit PIN (default PIN = last 4 digits of your mobile, or 1234). Once logged in, this phone locks to your ID.</div>
+        <div class="grid grid-3">
+          <div>
+            <label for="loginStaffId">Staff ID</label>
+            <input id="loginStaffId" type="text" placeholder="e.g. FG01" style="text-transform:uppercase;" />
+          </div>
+          <div>
+            <label for="loginStaffPin">4-Digit Personal PIN</label>
+            <input id="loginStaffPin" type="password" inputmode="numeric" maxlength="6" placeholder="Last 4 digits of mobile" onkeydown="if(event.key==='Enter') document.getElementById('btnStaffLogin').click()" />
+          </div>
+          <div style="display:flex; align-items:flex-end;">
+            <button class="btn btn-primary" style="width:100%; height:42px;" id="btnStaffLogin">🔓 Unlock My Duty Screen</button>
+          </div>
         </div>
       </div>
+
+      <div id="staffActionWrap" class="hidden">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <span class="badge badge-green" id="deviceLockBadge">🔒 Device Locked to Staff ID</span>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-ghost btn-sm" id="btnRefreshGps">📍 Refresh Live GPS</button>
+            <button class="btn btn-warning btn-sm" id="btnSwitchStaff">🔑 Admin Switch Staff</button>
+          </div>
+        </div>
 
       <div class="staff-hero">
         <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap;">
@@ -310,6 +328,7 @@
           <div class="punch-sub" id="checkOutSub">Auto Out: 07:00 PM</div>
         </button>
       </div>
+      </div><!-- /staffActionWrap -->
     </div>
 
     <div class="card">
@@ -411,6 +430,7 @@
         <div><label>Mobile</label><input id="rMobile" placeholder="10-digit number" /></div>
         <div><label>Vehicle No.</label><input id="rVehicle" placeholder="-" /></div>
         <div><label>Monthly Salary (₹)</label><input id="rSalary" type="number" placeholder="28000" /></div>
+        <div><label>Personal Login PIN (4 digits)</label><input id="rPin" type="text" inputmode="numeric" maxlength="6" placeholder="Default: last 4 of mobile" /></div>
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
         <button class="btn btn-success btn-sm" id="btnSaveStaff">💾 Save Staff to Cloud</button>
@@ -428,6 +448,7 @@
               <th>Monthly Salary</th>
               <th>Per-Day Rate (÷28)</th>
               <th>Per-Hr Rate</th>
+              <th>Login PIN</th>
               <th>Action</th>
             </tr>
           </thead>
@@ -666,7 +687,8 @@
     logs: "fg_ultra_logs_v2",
     adj: "fg_ultra_adj_v2",
     audit: "fg_ultra_audit_v2",
-    selectedStaff: "fg_ultra_sel_staff_v2"
+    selectedStaff: "fg_ultra_sel_staff_v2",
+    deviceLockedStaff: "fg_ultra_device_lock_v2"
   };
 
   let state = {
@@ -675,7 +697,8 @@
     logs: loadJson(KEYS.logs, []),
     adjustments: loadJson(KEYS.adj, {}),
     audit: loadJson(KEYS.audit, []),
-    selectedStaffId: localStorage.getItem(KEYS.selectedStaff) || "FG01",
+    selectedStaffId: localStorage.getItem(KEYS.selectedStaff) || "",
+    deviceLockedStaffId: localStorage.getItem(KEYS.deviceLockedStaff) || "",
     isAdmin: false,
     deleteUnlocked: false,
     gps: { lat: "", lng: "", place: "Location pending" },
@@ -702,6 +725,8 @@
     localStorage.setItem(KEYS.adj, JSON.stringify(state.adjustments));
     localStorage.setItem(KEYS.audit, JSON.stringify(state.audit.slice(0, 150)));
     localStorage.setItem(KEYS.selectedStaff, state.selectedStaffId);
+    if (state.deviceLockedStaffId) localStorage.setItem(KEYS.deviceLockedStaff, state.deviceLockedStaffId);
+    else localStorage.removeItem(KEYS.deviceLockedStaff);
   }
 
   function logAudit(action, details) {
@@ -951,13 +976,27 @@
     renderAudit();
   }
 
+  function getStaffPin(r) {
+    if (r && r.pin && String(r.pin).trim()) return String(r.pin).trim();
+    const mob = String(r && r.mobile ? r.mobile : "").replace(/\D/g, "");
+    if (mob.length >= 4) return mob.slice(-4);
+    return "1234";
+  }
+
   function renderStaffSelect() {
-    const sel = document.getElementById("staffSelect");
-    sel.innerHTML = state.roster.map(r => `<option value="${r.staffId}">${r.staffId} — ${r.name} (${r.role})</option>`).join("");
-    if (!state.roster.some(r => r.staffId === state.selectedStaffId) && state.roster.length) {
-      state.selectedStaffId = state.roster[0].staffId;
+    const loginBox = document.getElementById("staffLoginBox");
+    const actionWrap = document.getElementById("staffActionWrap");
+    const lockedId = state.deviceLockedStaffId;
+    if (lockedId && state.roster.some(r => r.staffId === lockedId)) {
+      state.selectedStaffId = lockedId;
+      loginBox.classList.add("hidden");
+      actionWrap.classList.remove("hidden");
+      const badge = document.getElementById("deviceLockBadge");
+      if (badge) badge.textContent = `🔒 Locked to ${lockedId}`;
+    } else {
+      loginBox.classList.remove("hidden");
+      actionWrap.classList.add("hidden");
     }
-    sel.value = state.selectedStaffId;
   }
 
   function renderIndivSelect() {
@@ -1117,6 +1156,7 @@
         <td><strong>${fmtINR(sal)}</strong></td>
         <td>${fmtINR(perDay)} / day</td>
         <td>₹${perHr.toFixed(2)} / hr</td>
+        <td><span class="badge badge-slate">${getStaffPin(r)}</span></td>
         <td><button class="btn btn-primary btn-sm" onclick="editStaff('${r.staffId}')">Edit</button></td>
       </tr>`;
     }).join("");
@@ -1322,6 +1362,7 @@
     document.getElementById("rMobile").value = r.mobile === "-" ? "" : r.mobile;
     document.getElementById("rVehicle").value = r.vehicle === "-" ? "" : r.vehicle;
     document.getElementById("rSalary").value = r.salary || "";
+    document.getElementById("rPin").value = r.pin || getStaffPin(r);
   };
 
   window.openAdj = function(ym, sid, name) {
@@ -1476,7 +1517,32 @@
   };
   document.getElementById("btnCancelPin").onclick = () => document.getElementById("pinModal").classList.add("hidden");
 
-  document.getElementById("staffSelect").onchange = e => { state.selectedStaffId = e.target.value; saveLocal(); renderStaffHero(); };
+  document.getElementById("btnStaffLogin").onclick = () => {
+    const sid = document.getElementById("loginStaffId").value.trim().toUpperCase();
+    const pin = document.getElementById("loginStaffPin").value.trim();
+    if (!sid || !pin) return toast("Enter both Staff ID and PIN!");
+    const st = state.roster.find(r => r.staffId === sid);
+    if (!st) return toast("Staff ID not found!");
+    const expected = getStaffPin(st);
+    if (pin !== expected) return toast("Incorrect PIN for " + sid + "!");
+    state.selectedStaffId = sid;
+    state.deviceLockedStaffId = sid;
+    saveLocal();
+    document.getElementById("loginStaffPin").value = "";
+    renderStaffSelect();
+    renderStaffHero();
+    toast("Logged in & device locked to " + sid + "!");
+  };
+
+  document.getElementById("btnSwitchStaff").onclick = () => {
+    askPin("Admin PIN to Unlock Device", () => {
+      state.deviceLockedStaffId = "";
+      state.selectedStaffId = "";
+      saveLocal();
+      renderStaffSelect();
+      toast("Device unlocked! Another staff can log in.");
+    });
+  };
   document.getElementById("btnRefreshGps").onclick = fetchGps;
   document.getElementById("btnTopSync").onclick = () => syncCloud(true);
   document.getElementById("btnAdminSync").onclick = () => syncCloud(true);
@@ -1534,8 +1600,9 @@
     const mobile = document.getElementById("rMobile").value.trim() || "-";
     const vehicle = document.getElementById("rVehicle").value.trim() || "-";
     const salary = Number(document.getElementById("rSalary").value) || 0;
+    const pin = document.getElementById("rPin").value.trim();
     if (!staffId || !name) return toast("Staff ID & Name required!");
-    const obj = { staffId, name, role, mobile, vehicle, salary, updatedAt: new Date().toISOString() };
+    const obj = { staffId, name, role, mobile, vehicle, salary, pin, updatedAt: new Date().toISOString() };
     const i = state.roster.findIndex(x => x.staffId === staffId);
     if (i >= 0) state.roster[i] = obj; else state.roster.push(obj);
     logAudit("SAVE_STAFF", `${staffId} — ${name} (${role}, ${fmtINR(salary)})`);
@@ -1543,7 +1610,7 @@
     await postCloud({ action: "upsertRoster", staff: obj });
     toast(`${staffId} saved to Cloud!`);
   };
-  document.getElementById("btnClearStaffForm").onclick = () => ["rId","rName","rRole","rMobile","rVehicle","rSalary"].forEach(id => document.getElementById(id).value = "");
+  document.getElementById("btnClearStaffForm").onclick = () => ["rId","rName","rRole","rMobile","rVehicle","rSalary","rPin"].forEach(id => document.getElementById(id).value = "");
 
   document.getElementById("payrollMonth").onchange = () => { renderPayroll(); renderIndivReport(); };
   document.getElementById("payrollDaysBasis").onchange = () => { renderAll(); };
