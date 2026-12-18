@@ -438,4 +438,1197 @@
 
     <!-- TAB 3: PRO PAYROLL & WHATSAPP (PURE HOURLY) -->
     <div id="tabPayroll" class="card hidden">
-      <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wr
+      <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:10px; margin-bottom:12px;" class="no-print">
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <div>
+            <label>Payroll Month</label>
+            <input id="payrollMonth" type="month" style="min-width:170px;" />
+          </div>
+          <div>
+            <label>Working Days Basis</label>
+            <select id="payrollDaysBasis" style="min-width:170px;">
+              <option value="28" selected>28 Days (2 Weekoffs)</option>
+              <option value="26">26 Days (4 Sun Off)</option>
+              <option value="30">30 Days (No Off)</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-success btn-sm" id="btnExportPayrollCsv">Export Payroll Excel (CSV)</button>
+          <button class="btn btn-ghost btn-sm" onclick="window.print()">🖨️ Print Paysheet</button>
+        </div>
+      </div>
+      <div style="font-size:11.5px; color:#38bdf8; margin-bottom:10px;" class="no-print">
+        ℹ️ <strong>Pure Hourly Calculation:</strong> No half-day or late deduction. Formula: <code>Worked Minutes × ((Monthly Salary ÷ Basis Days) ÷ 680 mins)</code>. Working extra days without weekoff adds extra pay automatically.
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Staff ID</th>
+              <th>Name</th>
+              <th>Role</th>
+              <th>Monthly Salary</th>
+              <th>Days Worked</th>
+              <th>Total Hours</th>
+              <th>Hourly Gross</th>
+              <th>OT Bonus</th>
+              <th>Advance</th>
+              <th>Deduction</th>
+              <th>Net Pay</th>
+              <th class="no-print">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="payrollTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 4: INDIVIDUAL STAFF DAY-BY-DAY MONTHLY REPORT -->
+    <div id="tabIndivReport" class="card hidden">
+      <div class="no-print" style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <div>
+            <label>Select Staff ID</label>
+            <select id="indivStaffSelect" style="min-width:220px;"></select>
+          </div>
+          <div>
+            <label>Select Month</label>
+            <input id="indivMonth" type="month" style="min-width:170px;" />
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-success btn-sm" id="btnExportIndivCsv">Export Staff CSV</button>
+          <button class="btn btn-primary btn-sm" onclick="window.print()">🖨️ Print A4 (Landscape)</button>
+        </div>
+      </div>
+
+      <div id="indivPrintHeader" class="print-only-header">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <h2 style="margin:0; font-size:18px;">FIZA GROUP — INDIVIDUAL MONTHLY ATTENDANCE & SALARY STATEMENT</h2>
+            <div id="indivPrintMeta" style="font-size:12px; margin-top:4px;"></div>
+          </div>
+          <div style="text-align:right; font-size:11px;">
+            Basis: Pure Hourly (÷ 28 Days)<br/>Shift: 07:40 AM – 07:00 PM (680 mins)
+          </div>
+        </div>
+      </div>
+
+      <div id="indivSummaryBar" class="grid grid-4" style="margin-bottom:12px;">
+        <div class="kpi-card"><div class="kpi-num" style="color:#60a5fa; font-size:20px;" id="indivFixedSal">₹0</div><div class="kpi-lbl">Monthly Salary</div></div>
+        <div class="kpi-card"><div class="kpi-num" style="color:#fbbf24; font-size:20px;" id="indivDays">0</div><div class="kpi-lbl">Days Worked</div></div>
+        <div class="kpi-card"><div class="kpi-num" style="color:#38bdf8; font-size:20px;" id="indivHours">0h 00m</div><div class="kpi-lbl">Total Hours</div></div>
+        <div class="kpi-card"><div class="kpi-num" style="color:#4ade80; font-size:20px;" id="indivNetPay">₹0</div><div class="kpi-lbl">Total Earned</div></div>
+      </div>
+
+      <div class="table-wrap">
+        <table style="min-width:760px;">
+          <thead>
+            <tr>
+              <th>Sl.</th>
+              <th>Date</th>
+              <th>Check-In Time</th>
+              <th>Check-Out Time</th>
+              <th>Worked Hours</th>
+              <th>Rate / Day</th>
+              <th>Day Amount (₹)</th>
+              <th>Status / Notes</th>
+            </tr>
+          </thead>
+          <tbody id="indivTableBody"></tbody>
+          <tfoot id="indivTableFoot"></tfoot>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 5: BACKUP & AUDIT LOG -->
+    <div id="tabSettings" class="card hidden">
+      <div class="card-title">JSON Data Backup & Restore</div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;">
+        <button class="btn btn-primary btn-sm" id="btnDownloadBackup">⬇ Download Full Backup (.json)</button>
+        <button class="btn btn-ghost btn-sm" id="btnTriggerRestore">⬆ Restore Backup (.json)</button>
+        <input id="restoreFileInput" type="file" accept=".json" class="hidden" />
+      </div>
+
+      <div class="card-title">Admin Audit Trail (Recent Edits & Actions)</div>
+      <div class="table-wrap">
+        <table style="min-width:600px;">
+          <thead>
+            <tr>
+              <th>Timestamp</th>
+              <th>Action</th>
+              <th>Details</th>
+            </tr>
+          </thead>
+          <tbody id="auditTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CAMERA MODAL -->
+<div id="cameraModal" class="modal-backdrop hidden">
+  <div class="modal">
+    <h3 id="cameraTitle">Selfie for Check-In</h3>
+    <video id="cameraVideo" autoplay playsinline muted></video>
+    <canvas id="cameraCanvas" class="hidden"></canvas>
+    <div style="margin-top:8px; font-size:11.5px; color:#38bdf8;" id="camGpsPreview">Camera starting... please wait 1–2s.</div>
+    <div style="display:flex; gap:8px; margin-top:12px;">
+      <button class="btn btn-success" style="flex:1;" id="btnCapturePunch" disabled>⏳ Starting Camera...</button>
+      <button class="btn btn-ghost" id="btnCancelCamera">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- PHOTO VIEWER MODAL -->
+<div id="photoModal" class="modal-backdrop hidden" onclick="this.classList.add('hidden')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <h3 id="photoModalTitle">Attendance Photo</h3>
+    <img id="photoModalImg" src="" alt="Watermarked Selfie" style="width:100%; border-radius:12px; border:1px solid var(--border);" />
+    <div id="photoModalMeta" style="margin-top:10px; font-size:12px; color:#cbd5e1;"></div>
+    <button class="btn btn-ghost" style="width:100%; margin-top:12px;" onclick="document.getElementById('photoModal').classList.add('hidden')">Close</button>
+  </div>
+</div>
+
+<!-- EDIT PAIR MODAL -->
+<div id="editPairModal" class="modal-backdrop hidden">
+  <div class="modal">
+    <h3>Edit Attendance (Single Day Row)</h3>
+    <div class="grid" style="margin-bottom:12px;">
+      <div><label>Staff / Date</label><input id="ePairStaff" readonly /></div>
+      <div><label>Check-In Time (e.g. 07:40:00 AM)</label><input id="ePairIn" /></div>
+      <div><label>Check-Out Time (e.g. 07:00:00 PM)</label><input id="ePairOut" placeholder="Leave blank if not out" /></div>
+      <div><label>Vehicle No.</label><input id="ePairVehicle" /></div>
+      <div><label>Admin Note / Reason</label><input id="ePairNote" placeholder="e.g. Manual correction" /></div>
+    </div>
+    <div style="display:flex; gap:8px;">
+      <button class="btn btn-success" style="flex:1;" id="btnSaveEditPair">Save Changes</button>
+      <button class="btn btn-ghost" onclick="document.getElementById('editPairModal').classList.add('hidden')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- PAYROLL ADJUSTMENT MODAL -->
+<div id="adjModal" class="modal-backdrop hidden">
+  <div class="modal">
+    <h3 id="adjTitle">Advance / Deduction / OT Bonus</h3>
+    <div class="grid" style="margin-bottom:12px;">
+      <div><label>Salary Advance (₹)</label><input id="adjAdvance" type="number" placeholder="0" /></div>
+      <div><label>Fine / Deduction (₹)</label><input id="adjDeduction" type="number" placeholder="0" /></div>
+      <div><label>Extra OT Bonus (₹)</label><input id="adjOtBonus" type="number" placeholder="0" /></div>
+    </div>
+    <div style="display:flex; gap:8px;">
+      <button class="btn btn-success" style="flex:1;" id="btnSaveAdj">Save Adjustment</button>
+      <button class="btn btn-ghost" onclick="document.getElementById('adjModal').classList.add('hidden')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- PIN MODAL -->
+<div id="pinModal" class="modal-backdrop hidden">
+  <div class="modal" style="max-width:340px;">
+    <h3 id="pinModalTitle">Enter Admin PIN</h3>
+    <input id="pinInput" type="password" inputmode="numeric" placeholder="Enter PIN (5555)" onkeydown="if(event.key==='Enter') document.getElementById('btnSubmitPin').click()" />
+    <div style="display:flex; gap:8px; margin-top:12px;">
+      <button class="btn btn-primary" style="flex:1;" id="btnSubmitPin">Unlock</button>
+      <button class="btn btn-ghost" id="btnCancelPin">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script>
+  const ADMIN_PIN = "5555";
+  const SHIFT_START_MIN = 7 * 60 + 40; // 07:40 AM
+  const SHIFT_END_MIN = 19 * 60;       // 07:00 PM (1140 mins)
+  const STANDARD_DAY_MIN = SHIFT_END_MIN - SHIFT_START_MIN; // 680 mins (11h 20m)
+  const DEFAULT_BASIS_DAYS = 28;       // 2 weekoffs
+
+  const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzYRrnkn3phKx9ScRF05kiIhZ2tW2ScZUcb2Phbcn2gWNbBydCeGzXLilP8rLsfjSoomg/exec";
+  const DEFAULT_ROSTER = [
+    {
+      staffId: "FG01",
+      name: "SHREEKANTH M",
+      role: "STORE KEEPER",
+      mobile: "7975931925",
+      vehicle: "-",
+      salary: 18000,
+      updatedAt: new Date().toISOString()
+    }
+  ];
+
+  const KEYS = {
+    scriptUrl: "fg_ultra_script_url_v2",
+    roster: "fg_ultra_roster_v2",
+    logs: "fg_ultra_logs_v2",
+    adj: "fg_ultra_adj_v2",
+    audit: "fg_ultra_audit_v2",
+    selectedStaff: "fg_ultra_sel_staff_v2"
+  };
+
+  let state = {
+    scriptUrl: localStorage.getItem(KEYS.scriptUrl) || DEFAULT_SCRIPT_URL,
+    roster: loadJson(KEYS.roster, DEFAULT_ROSTER),
+    logs: loadJson(KEYS.logs, []),
+    adjustments: loadJson(KEYS.adj, {}),
+    audit: loadJson(KEYS.audit, []),
+    selectedStaffId: localStorage.getItem(KEYS.selectedStaff) || "FG01",
+    isAdmin: false,
+    deleteUnlocked: false,
+    gps: { lat: "", lng: "", place: "Location pending" },
+    pendingPunchType: null,
+    cameraStream: null,
+    pinCallback: null,
+    editingPair: null,
+    adjKey: null
+  };
+
+  function loadJson(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (!raw) return fallback;
+      const parsed = JSON.parse(raw);
+      return parsed !== null ? parsed : fallback;
+    } catch (e) { return fallback; }
+  }
+
+  function saveLocal() {
+    localStorage.setItem(KEYS.scriptUrl, state.scriptUrl);
+    localStorage.setItem(KEYS.roster, JSON.stringify(state.roster));
+    localStorage.setItem(KEYS.logs, JSON.stringify(state.logs));
+    localStorage.setItem(KEYS.adj, JSON.stringify(state.adjustments));
+    localStorage.setItem(KEYS.audit, JSON.stringify(state.audit.slice(0, 150)));
+    localStorage.setItem(KEYS.selectedStaff, state.selectedStaffId);
+  }
+
+  function logAudit(action, details) {
+    state.audit.unshift({ ts: new Date().toLocaleString("en-IN"), action, details });
+    saveLocal();
+    renderAudit();
+  }
+
+  function toast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.remove("hidden");
+    clearTimeout(window.__t);
+    window.__t = setTimeout(() => el.classList.add("hidden"), 2800);
+  }
+
+  function safe(v, fb = "-") {
+    if (v === undefined || v === null || v === "" || v === "undefined" || v === "null") return fb;
+    return String(v);
+  }
+
+  function todayISO() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+  }
+
+  function formatDate(iso) {
+    if (!iso || iso === "undefined") return "-";
+    if (iso.includes("/")) return iso;
+    const p = iso.split("-");
+    return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : iso;
+  }
+
+  function formatTimeNow() {
+    return new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true }).toUpperCase();
+  }
+
+  function parseMin(timeStr) {
+    if (!timeStr) return null;
+    const m = String(timeStr).toUpperCase().match(/(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)?/);
+    if (!m) return null;
+    let h = parseInt(m[1], 10);
+    const min = parseInt(m[2], 10);
+    const ap = m[4];
+    if (ap === "PM" && h < 12) h += 12;
+    if (ap === "AM" && h === 12) h = 0;
+    return h * 60 + min;
+  }
+
+  function fmtHM(mins) {
+    if (!mins || mins <= 0) return "0h 00m";
+    return `${Math.floor(mins / 60)}h ${String(Math.round(mins % 60)).padStart(2, "0")}m`;
+  }
+
+  function fmtINR(n) {
+    return "₹" + Math.round(Number(n || 0)).toLocaleString("en-IN");
+  }
+
+  function getBasisDays() {
+    const el = document.getElementById("payrollDaysBasis");
+    return Number(el ? el.value : DEFAULT_BASIS_DAYS) || DEFAULT_BASIS_DAYS;
+  }
+
+  function getStaffSalary(staffId) {
+    const r = state.roster.find(x => x.staffId === staffId);
+    return Number(r ? r.salary : 0) || 0;
+  }
+
+  function updateClock() {
+    document.getElementById("liveClock").textContent = new Date().toLocaleString("en-IN", {
+      weekday: "short", day: "2-digit", month: "short", year: "numeric",
+      hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true
+    });
+  }
+  setInterval(updateClock, 1000);
+  updateClock();
+
+  function fetchGps() {
+    const b = document.getElementById("gpsBadge");
+    const t = document.getElementById("heroGpsText");
+    if (!navigator.geolocation) {
+      b.textContent = "GPS Unsupported"; b.className = "badge badge-red"; return;
+    }
+    b.textContent = "GPS Locking..."; b.className = "badge badge-amber";
+    navigator.geolocation.getCurrentPosition(pos => {
+      const lat = pos.coords.latitude.toFixed(6);
+      const lng = pos.coords.longitude.toFixed(6);
+      state.gps = { lat, lng, place: `${lat}, ${lng}` };
+      b.textContent = "GPS Locked"; b.className = "badge badge-green";
+      t.textContent = `Live GPS: ${lat}, ${lng}`;
+      document.getElementById("camGpsPreview").textContent = `GPS Stamp: ${lat}, ${lng}`;
+    }, () => {
+      b.textContent = "GPS Off"; b.className = "badge badge-red";
+      t.textContent = "Enable Location permission for watermarked GPS proof.";
+    }, { enableHighAccuracy: true, timeout: 10000 });
+  }
+
+  /* CLOUD SYNC */
+  async function syncCloud(notify = false) {
+    const badge = document.getElementById("cloudBadge");
+    badge.textContent = "Syncing..."; badge.className = "badge badge-amber";
+    try {
+      const res = await fetch(`${state.scriptUrl}?action=getAll&t=${Date.now()}`, { cache: "no-store" });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const data = await res.json();
+
+      if (data && Array.isArray(data.roster) && data.roster.length > 0) {
+        state.roster = data.roster.map(r => ({
+          staffId: safe(r.staffId, ""), name: safe(r.name, ""), role: safe(r.role, "STAFF"),
+          mobile: safe(r.mobile, "-"), vehicle: safe(r.vehicle, "-"), salary: Number(r.salary) || 0,
+          updatedAt: safe(r.updatedAt, "")
+        })).filter(r => r.staffId);
+      } else if (state.roster.length === 0) {
+        state.roster = DEFAULT_ROSTER;
+      }
+
+      if (data && Array.isArray(data.logs)) {
+        state.logs = data.logs.map(l => ({
+          id: safe(l.id, "LOG-" + Date.now() + Math.random()),
+          staffId: safe(l.staffId, ""), name: safe(l.name, ""), role: safe(l.role, ""),
+          mobile: safe(l.mobile, "-"), vehicle: safe(l.vehicle, "-"),
+          type: safe(l.type, "CHECK-IN").toUpperCase(),
+          date: safe(l.date, ""), time: safe(l.time, ""),
+          place: safe(l.place, "-"), lat: safe(l.lat, ""), lng: safe(l.lng, ""),
+          photo: safe(l.photo, ""), editedBy: safe(l.editedBy, ""), updatedAt: safe(l.updatedAt, "")
+        })).filter(l => l.staffId);
+      }
+
+      await runAutoCheckout();
+      saveLocal();
+      const ts = new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: true });
+      badge.textContent = `Cloud Synced (${state.logs.length})`; badge.className = "badge badge-green";
+      document.getElementById("syncMeta").textContent = `Connected • Auto-Sync: ON (30s) • ${state.logs.length} punches • Last: ${ts}`;
+      renderAll();
+      if (notify) toast("Synced with Google Sheet!");
+    } catch (e) {
+      badge.textContent = "Local Mode"; badge.className = "badge badge-red";
+      document.getElementById("syncMeta").textContent = `Offline / Check URL • Showing ${state.logs.length} local punches`;
+      renderAll();
+      if (notify) toast("Cloud sync unavailable — showing local data");
+    }
+  }
+
+  async function postCloud(payload) {
+    try {
+      await fetch(state.scriptUrl, {
+        method: "POST", mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+    } catch (e) {}
+  }
+
+  /* 7:00 PM AUTO CHECK-OUT (TODAY AFTER 7 PM + PAST OPEN DAYS) */
+  async function runAutoCheckout() {
+    const today = todayISO();
+    const isPast7PM = (new Date().getHours() * 60 + new Date().getMinutes()) >= SHIFT_END_MIN;
+    const openKeys = new Set();
+
+    state.logs.filter(l => l.type === "CHECK-IN").forEach(l => {
+      if (l.date < today || (l.date === today && isPast7PM)) {
+        openKeys.add(`${l.date}__${l.staffId}`);
+      }
+    });
+
+    for (const key of openKeys) {
+      const [dt, sid] = key.split("__");
+      const hasOut = state.logs.some(l => l.date === dt && l.staffId === sid && l.type === "CHECK-OUT");
+      if (!hasOut) {
+        const st = state.roster.find(r => r.staffId === sid) || { staffId: sid, name: sid, role: "STAFF", mobile: "-", vehicle: "-" };
+        const autoLog = {
+          id: `AUTO-${dt}-${sid}`,
+          staffId: st.staffId, name: st.name, role: st.role,
+          mobile: safe(st.mobile), vehicle: safe(st.vehicle),
+          type: "CHECK-OUT", date: dt, time: "07:00:00 PM (AUTO)",
+          place: "Auto Check-Out", lat: "", lng: "", photo: "", editedBy: "SYSTEM",
+          updatedAt: new Date().toISOString()
+        };
+        state.logs.unshift(autoLog);
+        await postCloud({ action: "addLog", log: autoLog });
+      }
+    }
+  }
+
+  /* PURE HOURLY DAY STATS (NO HALF-DAY / NO LATE DEDUCTION) */
+  function getDayStats(staffId, dateIso) {
+    const dl = state.logs.filter(l => l.staffId === staffId && l.date === dateIso);
+    const inLog = dl.find(l => l.type === "CHECK-IN");
+    const outLog = dl.find(l => l.type === "CHECK-OUT");
+    const inM = inLog ? parseMin(inLog.time) : null;
+    let outM = outLog ? parseMin(outLog.time) : null;
+    let isAuto = outLog ? String(outLog.time).toUpperCase().includes("AUTO") : false;
+
+    const today = todayISO();
+    const nowMins = new Date().getHours() * 60 + new Date().getMinutes();
+    if (inLog && !outLog && (dateIso < today || nowMins >= SHIFT_END_MIN)) {
+      outM = SHIFT_END_MIN;
+      isAuto = true;
+    }
+
+    const workedMin = (inM !== null && outM !== null && outM > inM) ? (outM - inM) : 0;
+    const monthlySal = getStaffSalary(staffId);
+    const basis = getBasisDays();
+    const perDayRate = monthlySal / basis;
+    const earned = workedMin > 0 ? Math.round((workedMin / STANDARD_DAY_MIN) * perDayRate) : 0;
+
+    return {
+      inLog,
+      outLog,
+      workedMin,
+      perDayRate,
+      earned,
+      isAuto,
+      outDisplay: outLog ? outLog.time : (isAuto ? "07:00:00 PM (AUTO)" : "Pending")
+    };
+  }
+
+  /* GROUP LOGS INTO 1 ROW PER STAFF PER DAY */
+  function buildDailyRows() {
+    const map = new Map();
+    state.logs.forEach(l => {
+      const key = `${l.date}__${l.staffId}`;
+      if (!map.has(key)) {
+        map.set(key, {
+          key, date: l.date, staffId: l.staffId, name: l.name, role: l.role,
+          vehicle: l.vehicle || "-", inLog: null, outLog: null
+        });
+      }
+      const row = map.get(key);
+      if (l.type === "CHECK-IN" && !row.inLog) row.inLog = l;
+      if (l.type === "CHECK-OUT" && !row.outLog) row.outLog = l;
+      if (l.vehicle && l.vehicle !== "-") row.vehicle = l.vehicle;
+    });
+    return Array.from(map.values()).sort((a, b) => (b.date + b.staffId).localeCompare(a.date + a.staffId));
+  }
+
+  /* RENDERING */
+  function renderAll() {
+    renderStaffSelect();
+    renderStaffHero();
+    renderRoleFilter();
+    renderLogs();
+    renderRoster();
+    renderPayroll();
+    renderIndivSelect();
+    renderIndivReport();
+    renderAudit();
+  }
+
+  function renderStaffSelect() {
+    const sel = document.getElementById("staffSelect");
+    sel.innerHTML = state.roster.map(r => `<option value="${r.staffId}">${r.staffId} — ${r.name} (${r.role})</option>`).join("");
+    if (!state.roster.some(r => r.staffId === state.selectedStaffId) && state.roster.length) {
+      state.selectedStaffId = state.roster[0].staffId;
+    }
+    sel.value = state.selectedStaffId;
+  }
+
+  function renderIndivSelect() {
+    const sel = document.getElementById("indivStaffSelect");
+    const prev = sel.value;
+    sel.innerHTML = state.roster.map(r => `<option value="${r.staffId}">${r.staffId} — ${r.name} (${r.role})</option>`).join("");
+    if (prev && state.roster.some(r => r.staffId === prev)) sel.value = prev;
+    else if (state.roster.length) sel.value = state.roster[0].staffId;
+  }
+
+  function renderStaffHero() {
+    const st = state.roster.find(r => r.staffId === state.selectedStaffId) || DEFAULT_ROSTER[0];
+    document.getElementById("heroName").textContent = safe(st.name);
+    document.getElementById("heroId").textContent = safe(st.staffId);
+    document.getElementById("heroRole").textContent = safe(st.role);
+    document.getElementById("heroMobile").textContent = safe(st.mobile);
+
+    const ds = getDayStats(st.staffId, todayISO());
+    const btnIn = document.getElementById("btnCheckIn");
+    const btnOut = document.getElementById("btnCheckOut");
+
+    if (ds.inLog) {
+      btnIn.disabled = true; btnIn.className = "punch-btn punch-done";
+      document.getElementById("checkInSub").textContent = `Done: ${ds.inLog.time}`;
+    } else {
+      btnIn.disabled = false; btnIn.className = "punch-btn punch-in";
+      document.getElementById("checkInSub").textContent = "Duty Start: 07:40 AM";
+    }
+
+    if (ds.outLog) {
+      btnOut.disabled = true; btnOut.className = "punch-btn punch-done";
+      document.getElementById("checkOutSub").textContent = `Done: ${ds.outLog.time}`;
+    } else {
+      btnOut.disabled = !ds.inLog; btnOut.className = ds.inLog ? "punch-btn punch-out" : "punch-btn punch-done";
+      document.getElementById("checkOutSub").textContent = ds.inLog ? "Auto Out: 07:00 PM" : "Check-In First";
+    }
+
+    document.getElementById("todayDutyStatus").textContent = ds.inLog && (ds.outLog || ds.isAuto)
+      ? `Duty Completed • Worked: ${fmtHM(ds.workedMin)} • Earned: ${fmtINR(ds.earned)}`
+      : (ds.inLog ? `On Duty since ${ds.inLog.time}` : "Not Checked In today.");
+
+    const todayPunches = state.logs.filter(l => l.staffId === st.staffId && l.date === todayISO());
+    document.getElementById("staffTodayList").innerHTML = todayPunches.length === 0
+      ? "No punches yet today."
+      : todayPunches.map(p => `
+        <div style="display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid #243044;">
+          ${p.photo && p.photo.startsWith("data:image") ? `<img class="photo-thumb" src="${p.photo}" onclick="viewPhoto('${p.id}')" />` : ""}
+          <div>
+            <strong style="color:${p.type==='CHECK-IN'?'#4ade80':'#f87171'};">${p.type}</strong> • ${p.time}<br/>
+            <span style="font-size:11px; color:var(--muted);">📍 ${safe(p.place)}</span>
+          </div>
+        </div>`).join("");
+  }
+
+  function renderRoleFilter() {
+    const sel = document.getElementById("filterRole");
+    const prev = sel.value;
+    const roles = [...new Set(state.roster.map(r => r.role).filter(Boolean))];
+    sel.innerHTML = `<option value="">All Roles</option>` + roles.map(r => `<option value="${r}">${r}</option>`).join("");
+    sel.value = prev;
+  }
+
+  function getFilteredDailyRows() {
+    const q = document.getElementById("filterSearch").value.trim().toLowerCase();
+    const role = document.getElementById("filterRole").value;
+    const date = document.getElementById("filterDate").value;
+    const mode = document.getElementById("filterType").value;
+
+    return buildDailyRows().filter(r => {
+      const ds = getDayStats(r.staffId, r.date);
+      if (role && r.role !== role) return false;
+      if (date && r.date !== date) return false;
+      if (mode === "OPEN" && (r.outLog || ds.isAuto)) return false;
+      if (mode === "COMPLETE" && !(r.inLog && (r.outLog || ds.isAuto))) return false;
+      if (mode === "AUTO" && !ds.isAuto) return false;
+      if (q) {
+        const hay = `${r.staffId} ${r.name} ${r.role} ${r.vehicle} ${r.inLog ? r.inLog.place : ""} ${r.outLog ? r.outLog.place : ""}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }
+
+  function renderLogs() {
+    const rows = getFilteredDailyRows();
+    const today = todayISO();
+    const presentSet = new Set(state.logs.filter(l => l.date === today && l.type === "CHECK-IN").map(l => l.staffId));
+    const autoCount = rows.filter(r => getDayStats(r.staffId, r.date).isAuto).length;
+
+    document.getElementById("statTotal").textContent = rows.length;
+    document.getElementById("statPresent").textContent = `${presentSet.size} / ${state.roster.length}`;
+    document.getElementById("statAutoOut").textContent = autoCount;
+
+    const tb = document.getElementById("logsTableBody");
+    if (!rows.length) {
+      tb.innerHTML = `<tr><td colspan="15" style="text-align:center; padding:24px; color:var(--muted);">No attendance records match current filters.</td></tr>`;
+      return;
+    }
+
+    tb.innerHTML = rows.map((r, i) => {
+      const ds = getDayStats(r.staffId, r.date);
+      const flags = [];
+      if (ds.isAuto) flags.push(`<span class="badge badge-amber">AUTO 7PM</span>`);
+      else if (r.inLog && r.outLog) flags.push(`<span class="badge badge-green">COMPLETED</span>`);
+      else if (r.inLog) flags.push(`<span class="badge badge-blue">ON DUTY</span>`);
+      else flags.push(`<span class="badge badge-red">NO IN</span>`);
+
+      if ((r.inLog && r.inLog.editedBy === "ADMIN") || (r.outLog && r.outLog.editedBy === "ADMIN")) {
+        flags.push(`<span class="badge badge-slate">EDITED</span>`);
+      }
+
+      const inPhoto = (r.inLog && r.inLog.photo && r.inLog.photo.startsWith("data:image"))
+        ? `<img class="photo-thumb" src="${r.inLog.photo}" onclick="viewPhoto('${r.inLog.id}')" />` : "-";
+      const outPhoto = (r.outLog && r.outLog.photo && r.outLog.photo.startsWith("data:image"))
+        ? `<img class="photo-thumb" src="${r.outLog.photo}" onclick="viewPhoto('${r.outLog.id}')" />` : "-";
+
+      const gpsSrc = (r.inLog && r.inLog.lat && r.inLog.lng) ? r.inLog : ((r.outLog && r.outLog.lat && r.outLog.lng) ? r.outLog : null);
+      const gpsHtml = gpsSrc
+        ? `<a class="gps-link" target="_blank" href="https://maps.google.com/?q=${gpsSrc.lat},${gpsSrc.lng}">${gpsSrc.lat}, ${gpsSrc.lng}</a>`
+        : safe(r.inLog ? r.inLog.place : "-");
+
+      return `<tr>
+        <td>${i + 1}</td>
+        <td>${formatDate(r.date)}</td>
+        <td><strong>${safe(r.staffId)}</strong></td>
+        <td>${safe(r.name)}</td>
+        <td>${safe(r.role)}</td>
+        <td>${inPhoto}</td>
+        <td style="color:#4ade80; font-weight:800;">${r.inLog ? r.inLog.time : "-"}</td>
+        <td>${outPhoto}</td>
+        <td style="color:${ds.isAuto ? '#fbbf24' : '#f87171'}; font-weight:800;">${ds.outDisplay}</td>
+        <td><strong>${(r.outLog || ds.isAuto) ? fmtHM(ds.workedMin) : "Running"}</strong></td>
+        <td style="color:#38bdf8; font-weight:800;">${(r.outLog || ds.isAuto) ? fmtINR(ds.earned) : "-"}</td>
+        <td><div style="display:flex; gap:4px; align-items:center;">${flags.join("")}</div></td>
+        <td>${safe(r.vehicle)}</td>
+        <td>${gpsHtml}</td>
+        <td class="no-print">
+          <button class="btn btn-primary btn-sm" onclick="openEditPair('${r.date}','${r.staffId}')">Edit</button>
+          ${state.deleteUnlocked ? `<button class="btn btn-danger btn-sm" onclick="deletePair('${r.date}','${r.staffId}')">Del</button>` : ""}
+        </td>
+      </tr>`;
+    }).join("");
+  }
+
+  function renderRoster() {
+    const basis = getBasisDays();
+    document.getElementById("rosterTableBody").innerHTML = state.roster.map(r => {
+      const sal = Number(r.salary || 0);
+      const perDay = sal / basis;
+      const perHr = perDay / (STANDARD_DAY_MIN / 60);
+      return `<tr>
+        <td><strong>${safe(r.staffId)}</strong></td>
+        <td>${safe(r.name)}</td>
+        <td>${safe(r.role)}</td>
+        <td>${safe(r.mobile)}</td>
+        <td>${safe(r.vehicle)}</td>
+        <td><strong>${fmtINR(sal)}</strong></td>
+        <td>${fmtINR(perDay)} / day</td>
+        <td>₹${perHr.toFixed(2)} / hr</td>
+        <td><button class="btn btn-primary btn-sm" onclick="editStaff('${r.staffId}')">Edit</button></td>
+      </tr>`;
+    }).join("");
+  }
+
+  function renderPayroll() {
+    const mEl = document.getElementById("payrollMonth");
+    if (!mEl.value) mEl.value = todayISO().slice(0, 7);
+    const ym = mEl.value;
+    let totalNet = 0;
+
+    document.getElementById("payrollTableBody").innerHTML = state.roster.map(r => {
+      const dates = [...new Set(state.logs.filter(l => l.staffId === r.staffId && l.date.startsWith(ym) && l.type === "CHECK-IN").map(l => l.date))];
+      let totalMins = 0, gross = 0;
+      dates.forEach(dt => {
+        const ds = getDayStats(r.staffId, dt);
+        totalMins += ds.workedMin;
+        gross += ds.earned;
+      });
+      const sal = Number(r.salary || 0);
+      const key = `${ym}_${r.staffId}`;
+      const adj = state.adjustments[key] || { advance: 0, deduction: 0, otBonus: 0 };
+      const net = Math.max(0, gross + Number(adj.otBonus || 0) - Number(adj.advance || 0) - Number(adj.deduction || 0));
+      totalNet += net;
+
+      return `<tr>
+        <td><strong>${safe(r.staffId)}</strong></td>
+        <td>${safe(r.name)}</td>
+        <td>${safe(r.role)}</td>
+        <td>${fmtINR(sal)}</td>
+        <td>${dates.length}d</td>
+        <td>${fmtHM(totalMins)}</td>
+        <td>${fmtINR(gross)}</td>
+        <td>${fmtINR(adj.otBonus)}</td>
+        <td>${fmtINR(adj.advance)}</td>
+        <td>${fmtINR(adj.deduction)}</td>
+        <td><strong style="color:#4ade80;">${fmtINR(net)}</strong></td>
+        <td class="no-print">
+          <button class="btn btn-primary btn-sm" onclick="openIndivFromPayroll('${r.staffId}','${ym}')">Report</button>
+          <button class="btn btn-ghost btn-sm" onclick="openAdj('${ym}','${r.staffId}','${r.name}')">± Adj</button>
+          <button class="btn btn-wa btn-sm" onclick="shareWhatsApp('${ym}','${r.staffId}')">WhatsApp</button>
+        </td>
+      </tr>`;
+    }).join("");
+
+    document.getElementById("statNetPayroll").textContent = fmtINR(totalNet);
+  }
+
+  /* INDIVIDUAL DAY-BY-DAY MONTHLY REPORT */
+  function renderIndivReport() {
+    const sid = document.getElementById("indivStaffSelect").value || (state.roster[0] ? state.roster[0].staffId : "FG01");
+    const mEl = document.getElementById("indivMonth");
+    if (!mEl.value) mEl.value = todayISO().slice(0, 7);
+    const ym = mEl.value;
+    const basis = getBasisDays();
+    const st = state.roster.find(r => r.staffId === sid) || { staffId: sid, name: sid, role: "-", salary: 0 };
+    const sal = Number(st.salary || 0);
+    const perDay = sal / basis;
+
+    document.getElementById("indivPrintMeta").innerHTML =
+      `<strong>Staff:</strong> ${st.staffId} — ${st.name} (${st.role}) &nbsp;|&nbsp; <strong>Month:</strong> ${ym} &nbsp;|&nbsp; <strong>Monthly Salary:</strong> ${fmtINR(sal)} (${fmtINR(perDay)}/day)`;
+
+    const dates = [...new Set(state.logs.filter(l => l.staffId === sid && l.date.startsWith(ym) && l.type === "CHECK-IN").map(l => l.date))].sort();
+    let totalMins = 0, totalEarned = 0;
+
+    const tb = document.getElementById("indivTableBody");
+    const tf = document.getElementById("indivTableFoot");
+
+    if (!dates.length) {
+      tb.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:22px; color:var(--muted);">No attendance logged for ${sid} in ${ym}.</td></tr>`;
+      tf.innerHTML = "";
+    } else {
+      tb.innerHTML = dates.map((dt, idx) => {
+        const ds = getDayStats(sid, dt);
+        totalMins += ds.workedMin;
+        totalEarned += ds.earned;
+        const status = ds.isAuto ? "Auto 7:00 PM" : (ds.outLog ? "Completed" : "Running");
+        return `<tr>
+          <td>${idx + 1}</td>
+          <td><strong>${formatDate(dt)}</strong></td>
+          <td style="color:#4ade80;">${ds.inLog ? ds.inLog.time : "-"}</td>
+          <td style="color:${ds.isAuto ? '#fbbf24' : '#f87171'};">${ds.outDisplay}</td>
+          <td><strong>${(ds.outLog || ds.isAuto) ? fmtHM(ds.workedMin) : "Running"}</strong></td>
+          <td>${fmtINR(perDay)}</td>
+          <td style="color:#38bdf8; font-weight:800;">${(ds.outLog || ds.isAuto) ? fmtINR(ds.earned) : "-"}</td>
+          <td>${status}</td>
+        </tr>`;
+      }).join("");
+
+      const adj = state.adjustments[`${ym}_${sid}`] || { advance: 0, deduction: 0, otBonus: 0 };
+      const finalNet = Math.max(0, totalEarned + Number(adj.otBonus || 0) - Number(adj.advance || 0) - Number(adj.deduction || 0));
+
+      tf.innerHTML = `<tr>
+        <td colspan="2"><strong>TOTAL</strong></td>
+        <td colspan="2">${dates.length} Day(s) Worked</td>
+        <td><strong>${fmtHM(totalMins)}</strong></td>
+        <td>—</td>
+        <td style="color:#4ade80;"><strong>${fmtINR(totalEarned)}</strong></td>
+        <td>Net (after Adj): <strong>${fmtINR(finalNet)}</strong></td>
+      </tr>`;
+    }
+
+    document.getElementById("indivFixedSal").textContent = fmtINR(sal);
+    document.getElementById("indivDays").textContent = `${dates.length} Days`;
+    document.getElementById("indivHours").textContent = fmtHM(totalMins);
+    document.getElementById("indivNetPay").textContent = fmtINR(totalEarned);
+  }
+
+  window.openIndivFromPayroll = function(sid, ym) {
+    document.getElementById("indivStaffSelect").value = sid;
+    document.getElementById("indivMonth").value = ym;
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.querySelector('[data-tab="tabIndivReport"]').classList.add("active");
+    ["tabLogs", "tabRoster", "tabPayroll", "tabIndivReport", "tabSettings"].forEach(id => document.getElementById(id).classList.add("hidden"));
+    document.getElementById("tabIndivReport").classList.remove("hidden");
+    renderIndivReport();
+  };
+
+  function renderAudit() {
+    const tb = document.getElementById("auditTableBody");
+    tb.innerHTML = state.audit.length === 0
+      ? `<tr><td colspan="3" style="text-align:center; color:var(--muted);">No admin changes logged yet.</td></tr>`
+      : state.audit.map(a => `<tr><td>${a.ts}</td><td><strong>${a.action}</strong></td><td>${a.details}</td></tr>`).join("");
+  }
+
+  /* ACTIONS */
+  window.viewPhoto = function(id) {
+    const r = state.logs.find(x => x.id === id);
+    if (!r) return;
+    document.getElementById("photoModalTitle").textContent = `${r.staffId} — ${r.name} (${r.type})`;
+    document.getElementById("photoModalImg").src = r.photo;
+    document.getElementById("photoModalMeta").textContent = `${formatDate(r.date)} • ${r.time} • GPS: ${safe(r.place)}`;
+    document.getElementById("photoModal").classList.remove("hidden");
+  };
+
+  window.openEditPair = function(date, staffId) {
+    const row = buildDailyRows().find(r => r.date === date && r.staffId === staffId);
+    if (!row) return;
+    state.editingPair = { date, staffId };
+    document.getElementById("ePairStaff").value = `${staffId} — ${row.name} (${formatDate(date)})`;
+    document.getElementById("ePairIn").value = row.inLog ? row.inLog.time : "";
+    document.getElementById("ePairOut").value = row.outLog ? row.outLog.time : "";
+    document.getElementById("ePairVehicle").value = row.vehicle === "-" ? "" : row.vehicle;
+    document.getElementById("ePairNote").value = "";
+    document.getElementById("editPairModal").classList.remove("hidden");
+  };
+
+  document.getElementById("btnSaveEditPair").onclick = async () => {
+    if (!state.editingPair) return;
+    const { date, staffId } = state.editingPair;
+    const inTime = document.getElementById("ePairIn").value.trim();
+    const outTime = document.getElementById("ePairOut").value.trim();
+    const vehicle = document.getElementById("ePairVehicle").value.trim() || "-";
+    const note = document.getElementById("ePairNote").value.trim();
+    const st = state.roster.find(r => r.staffId === staffId) || { staffId, name: staffId, role: "STAFF", mobile: "-" };
+
+    let inLog = state.logs.find(l => l.date === date && l.staffId === staffId && l.type === "CHECK-IN");
+    if (inTime) {
+      if (inLog) {
+        inLog.time = inTime; inLog.vehicle = vehicle; inLog.editedBy = "ADMIN"; inLog.updatedAt = new Date().toISOString();
+      } else {
+        inLog = { id: `LOG-IN-${Date.now()}`, staffId, name: st.name, role: st.role, mobile: safe(st.mobile), vehicle, type: "CHECK-IN", date, time: inTime, place: "Manual Admin Entry", lat: "", lng: "", photo: "", editedBy: "ADMIN", updatedAt: new Date().toISOString() };
+        state.logs.unshift(inLog);
+      }
+      await postCloud({ action: "addLog", log: inLog });
+    }
+
+    let outLog = state.logs.find(l => l.date === date && l.staffId === staffId && l.type === "CHECK-OUT");
+    if (outTime) {
+      if (outLog) {
+        outLog.time = outTime; outLog.vehicle = vehicle; outLog.editedBy = "ADMIN"; outLog.updatedAt = new Date().toISOString();
+      } else {
+        outLog = { id: `LOG-OUT-${Date.now()}`, staffId, name: st.name, role: st.role, mobile: safe(st.mobile), vehicle, type: "CHECK-OUT", date, time: outTime, place: "Manual Admin Entry", lat: "", lng: "", photo: "", editedBy: "ADMIN", updatedAt: new Date().toISOString() };
+        state.logs.unshift(outLog);
+      }
+      await postCloud({ action: "addLog", log: outLog });
+    }
+
+    logAudit("EDIT_DAY", `${staffId} (${formatDate(date)}): IN=${inTime||'-'} OUT=${outTime||'-'} ${note ? '['+note+']' : ''}`);
+    document.getElementById("editPairModal").classList.add("hidden");
+    renderAll();
+    toast("Daily record updated!");
+  };
+
+  window.deletePair = async function(date, staffId) {
+    if (!confirm(`Delete full day attendance for ${staffId} on ${formatDate(date)}?`)) return;
+    const toDel = state.logs.filter(l => l.date === date && l.staffId === staffId);
+    state.logs = state.logs.filter(l => !(l.date === date && l.staffId === staffId));
+    logAudit("DELETE_DAY", `${staffId} ${formatDate(date)} (${toDel.length} punches)`);
+    renderAll();
+    for (const d of toDel) {
+      await postCloud({ action: "deleteLog", id: d.id });
+    }
+    toast("Day record deleted!");
+  };
+
+  window.editStaff = function(sid) {
+    const r = state.roster.find(x => x.staffId === sid);
+    if (!r) return;
+    document.getElementById("rId").value = r.staffId;
+    document.getElementById("rName").value = r.name;
+    document.getElementById("rRole").value = r.role;
+    document.getElementById("rMobile").value = r.mobile === "-" ? "" : r.mobile;
+    document.getElementById("rVehicle").value = r.vehicle === "-" ? "" : r.vehicle;
+    document.getElementById("rSalary").value = r.salary || "";
+  };
+
+  window.openAdj = function(ym, sid, name) {
+    state.adjKey = `${ym}_${sid}`;
+    const cur = state.adjustments[state.adjKey] || { advance: 0, deduction: 0, otBonus: 0 };
+    document.getElementById("adjTitle").textContent = `${sid} — ${name} (${ym})`;
+    document.getElementById("adjAdvance").value = cur.advance || "";
+    document.getElementById("adjDeduction").value = cur.deduction || "";
+    document.getElementById("adjOtBonus").value = cur.otBonus || "";
+    document.getElementById("adjModal").classList.remove("hidden");
+  };
+
+  document.getElementById("btnSaveAdj").onclick = () => {
+    state.adjustments[state.adjKey] = {
+      advance: Number(document.getElementById("adjAdvance").value) || 0,
+      deduction: Number(document.getElementById("adjDeduction").value) || 0,
+      otBonus: Number(document.getElementById("adjOtBonus").value) || 0
+    };
+    logAudit("PAYROLL_ADJ", `${state.adjKey}: Adv ₹${state.adjustments[state.adjKey].advance}, Ded ₹${state.adjustments[state.adjKey].deduction}, OT ₹${state.adjustments[state.adjKey].otBonus}`);
+    document.getElementById("adjModal").classList.add("hidden");
+    renderAll();
+    toast("Payroll adjustment saved!");
+  };
+
+  window.shareWhatsApp = function(ym, sid) {
+    const r = state.roster.find(x => x.staffId === sid);
+    if (!r) return;
+    const dates = [...new Set(state.logs.filter(l => l.staffId === sid && l.date.startsWith(ym) && l.type === "CHECK-IN").map(l => l.date))];
+    let totalMins = 0, gross = 0;
+    dates.forEach(d => { const ds = getDayStats(sid, d); totalMins += ds.workedMin; gross += ds.earned; });
+    const adj = state.adjustments[`${ym}_${sid}`] || { advance: 0, deduction: 0, otBonus: 0 };
+    const net = Math.max(0, gross + Number(adj.otBonus||0) - Number(adj.advance||0) - Number(adj.deduction||0));
+    const msg = `*FIZA GROUP — SALARY SLIP (${ym})*\nStaff: ${r.name} (${r.staffId})\nRole: ${r.role}\nDays Worked: ${dates.length}\nTotal Hours: ${fmtHM(totalMins)}\nMonthly Salary: ${fmtINR(r.salary)}\nEarned (Pure Hourly): ${fmtINR(gross)}\nOT Bonus: ${fmtINR(adj.otBonus)}\nAdvance: ${fmtINR(adj.advance)}\nDeduction: ${fmtINR(adj.deduction)}\n*Net Payable: ${fmtINR(net)}*`;
+    window.open(`https://wa.me/${r.mobile && r.mobile.length === 10 ? '91'+r.mobile : ''}?text=${encodeURIComponent(msg)}`, "_blank");
+  };
+
+  /* WATERMARKED CAMERA */
+  async function openCamera(type) {
+    state.pendingPunchType = type;
+    document.getElementById("cameraTitle").textContent = type === "CHECK-IN" ? "☀️ Morning Check-In Selfie" : "🌙 Evening Check-Out Selfie";
+    const capBtn = document.getElementById("btnCapturePunch");
+    capBtn.disabled = true;
+    capBtn.textContent = "⏳ Starting Camera...";
+    document.getElementById("cameraModal").classList.remove("hidden");
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
+      state.cameraStream = stream;
+      const vid = document.getElementById("cameraVideo");
+      vid.srcObject = stream;
+      vid.onloadedmetadata = () => {
+        setTimeout(() => {
+          capBtn.disabled = false;
+          capBtn.textContent = "📸 Capture & Save";
+          document.getElementById("camGpsPreview").textContent = state.gps.lat
+            ? `Ready • GPS Stamp: ${state.gps.lat}, ${state.gps.lng}`
+            : "Ready • Tap Capture & Save";
+        }, 600);
+      };
+    } catch (e) {
+      capBtn.disabled = false;
+      capBtn.textContent = "Save Without Photo";
+      toast("Camera permission denied");
+    }
+  }
+
+  function closeCamera() {
+    if (state.cameraStream) {
+      state.cameraStream.getTracks().forEach(t => t.stop());
+      state.cameraStream = null;
+    }
+    document.getElementById("cameraModal").classList.add("hidden");
+  }
+
+  async function capturePunch() {
+    const v = document.getElementById("cameraVideo");
+    const c = document.getElementById("cameraCanvas");
+    const st = state.roster.find(r => r.staffId === state.selectedStaffId) || DEFAULT_ROSTER[0];
+    const tStr = formatTimeNow();
+    const dStr = todayISO();
+    let photo = "";
+
+    if (v.videoWidth > 0 && v.videoHeight > 0) {
+      c.width = 360; c.height = 420;
+      const ctx = c.getContext("2d");
+      ctx.drawImage(v, 0, 0, c.width, c.height);
+      ctx.fillStyle = "rgba(0,0,0,0.72)";
+      ctx.fillRect(0, c.height - 82, c.width, 82);
+      ctx.fillStyle = "#38bdf8";
+      ctx.font = "bold 14px sans-serif";
+      ctx.fillText(`FIZA GROUP • ${state.pendingPunchType}`, 10, c.height - 60);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 13px sans-serif";
+      ctx.fillText(`${st.staffId} | ${st.name} (${st.role})`, 10, c.height - 42);
+      ctx.fillStyle = "#fde047";
+      ctx.font = "12px sans-serif";
+      ctx.fillText(`${formatDate(dStr)} • ${tStr}`, 10, c.height - 24);
+      ctx.fillStyle = "#4ade80";
+      ctx.fillText(`GPS: ${state.gps.lat ? state.gps.lat + ", " + state.gps.lng : "Not Locked"}`, 10, c.height - 8);
+      photo = c.toDataURL("image/jpeg", 0.6);
+    }
+    closeCamera();
+
+    const log = {
+      id: `LOG-${Date.now()}`,
+      staffId: st.staffId, name: st.name, role: st.role,
+      mobile: safe(st.mobile), vehicle: safe(st.vehicle),
+      type: state.pendingPunchType, date: dStr, time: tStr,
+      place: state.gps.place, lat: state.gps.lat, lng: state.gps.lng,
+      photo, editedBy: "", updatedAt: new Date().toISOString()
+    };
+
+    state.logs.unshift(log);
+    saveLocal();
+    renderAll();
+    toast(`${log.type} Saved!`);
+    await postCloud({ action: "addLog", log });
+  }
+
+  /* PIN */
+  function askPin(title, cb) {
+    state.pinCallback = cb;
+    document.getElementById("pinModalTitle").textContent = title;
+    document.getElementById("pinInput").value = "";
+    document.getElementById("pinModal").classList.remove("hidden");
+    document.getElementById("pinInput").focus();
+  }
+
+  /* EVENTS */
+  document.getElementById("btnToggleView").onclick = () => {
+    if (state.isAdmin) {
+      state.isAdmin = false;
+      document.getElementById("adminView").classList.add("hidden");
+      document.getElementById("staffView").classList.remove("hidden");
+      document.getElementById("btnToggleView").textContent = "🔐 Admin PRO";
+    } else {
+      askPin("Admin PRO Login", () => {
+        state.isAdmin = true;
+        document.getElementById("staffView").classList.add("hidden");
+        document.getElementById("adminView").classList.remove("hidden");
+        document.getElementById("btnToggleView").textContent = "← Staff Screen";
+        document.getElementById("scriptUrlInput").value = state.scriptUrl;
+        syncCloud(false);
+      });
+    }
+  };
+  document.getElementById("btnSubmitPin").onclick = () => {
+    if (document.getElementById("pinInput").value === ADMIN_PIN) {
+      document.getElementById("pinModal").classList.add("hidden");
+      if (state.pinCallback) state.pinCallback();
+    } else toast("Incorrect PIN!");
+  };
+  document.getElementById("btnCancelPin").onclick = () => document.getElementById("pinModal").classList.add("hidden");
+
+  document.getElementById("staffSelect").onchange = e => { state.selectedStaffId = e.target.value; saveLocal(); renderStaffHero(); };
+  document.getElementById("btnRefreshGps").onclick = fetchGps;
+  document.getElementById("btnTopSync").onclick = () => syncCloud(true);
+  document.getElementById("btnAdminSync").onclick = () => syncCloud(true);
+  document.getElementById("btnRefreshLogs").onclick = () => syncCloud(true);
+  document.getElementById("btnCheckIn").onclick = () => openCamera("CHECK-IN");
+  document.getElementById("btnCheckOut").onclick = () => openCamera("CHECK-OUT");
+  document.getElementById("btnCancelCamera").onclick = closeCamera;
+  document.getElementById("btnCapturePunch").onclick = capturePunch;
+
+  document.getElementById("btnToggleUrl").onclick = () => document.getElementById("scriptUrlWrap").classList.toggle("hidden");
+  document.getElementById("btnSaveScriptUrl").onclick = () => {
+    state.scriptUrl = document.getElementById("scriptUrlInput").value.trim() || DEFAULT_SCRIPT_URL;
+    saveLocal();
+    toast("Script URL updated!");
+    syncCloud(true);
+  };
+
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      ["tabLogs", "tabRoster", "tabPayroll", "tabIndivReport", "tabSettings"].forEach(id => document.getElementById(id).classList.add("hidden"));
+      document.getElementById(btn.dataset.tab).classList.remove("hidden");
+      if (btn.dataset.tab === "tabIndivReport") renderIndivReport();
+    };
+  });
+
+  ["filterSearch", "filterRole", "filterDate", "filterType"].forEach(id => {
+    document.getElementById(id).addEventListener("input", renderLogs);
+    document.getElementById(id).addEventListener("change", renderLogs);
+  });
+  document.getElementById("btnClearFilters").onclick = () => {
+    ["filterSearch", "filterRole", "filterDate", "filterType"].forEach(id => document.getElementById(id).value = "");
+    renderLogs();
+  };
+
+  document.getElementById("btnToggleDeleteLock").onclick = () => {
+    if (state.deleteUnlocked) {
+      state.deleteUnlocked = false;
+      document.getElementById("btnToggleDeleteLock").textContent = "🔒 Delete: LOCKED";
+      renderLogs();
+    } else {
+      askPin("Unlock Delete Mode", () => {
+        state.deleteUnlocked = true;
+        document.getElementById("btnToggleDeleteLock").textContent = "🔓 Delete: UNLOCKED";
+        renderLogs();
+      });
+    }
+  };
+
+  document.getElementById("btnSaveStaff").onclick = async () => {
+    const staffId = document.getElementById("rId").value.trim().toUpperCase();
+    const name = document.getElementById("rName").value.trim().toUpperCase();
+    const role = document.getElementById("rRole").value.trim().toUpperCase() || "STAFF";
+    const mobile = document.getElementById("rMobile").value.trim() || "-";
+    const vehicle = document.getElementById("rVehicle").value.trim() || "-";
+    const salary = Number(document.getElementById("rSalary").value) || 0;
+    if (!staffId || !name) return toast("Staff ID & Name required!");
+    const obj = { staffId, name, role, mobile, vehicle, salary, updatedAt: new Date().toISOString() };
+    const i = state.roster.findIndex(x => x.staffId === staffId);
+    if (i >= 0) state.roster[i] = obj; else state.roster.push(obj);
+    logAudit("SAVE_STAFF", `${staffId} — ${name} (${role}, ${fmtINR(salary)})`);
+    renderAll();
+    await postCloud({ action: "upsertRoster", staff: obj });
+    toast(`${staffId} saved to Cloud!`);
+  };
+  document.getElementById("btnClearStaffForm").onclick = () => ["rId","rName","rRole","rMobile","rVehicle","rSalary"].forEach(id => document.getElementById(id).value = "");
+
+  document.getElementById("payrollMonth").onchange = () => { renderPayroll(); renderIndivReport(); };
+  document.getElementById("payrollDaysBasis").onchange = () => { renderAll(); };
+  document.getElementById("indivStaffSelect").onchange = renderIndivReport;
+  document.getElementById("indivMonth").onchange = renderIndivReport;
+
+  document.getElementById("btnExportLogsCsv").onclick = () => {
+    const rows = getFilteredDailyRows();
+    const csv = ["Sl,Date,Staff ID,Name,Role,Check-In,Check-Out,Worked Hrs,Day Amount,Vehicle,Lat,Lng"].concat(
+      rows.map((r,i) => {
+        const ds = getDayStats(r.staffId, r.date);
+        const gps = r.inLog || r.outLog || {};
+        return [i+1, formatDate(r.date), r.staffId, `"${r.name}"`, `"${r.role}"`, r.inLog?r.inLog.time:"-", ds.outDisplay, fmtHM(ds.workedMin), ds.earned, r.vehicle, gps.lat||"", gps.lng||""].join(",");
+      })
+    ).join("\n");
+    downloadFile(csv, `Fiza_Daily_Attendance_${todayISO()}.csv`, "text/csv");
+  };
+
+  document.getElementById("btnExportPayrollCsv").onclick = () => {
+    const ym = document.getElementById("payrollMonth").value || todayISO().slice(0,7);
+    const lines = ["Staff ID,Name,Role,Monthly Salary,Days Worked,Total Hours,Hourly Gross,OT Bonus,Advance,Deduction,Net Payable"];
+    state.roster.forEach(r => {
+      const dates = [...new Set(state.logs.filter(l => l.staffId === r.staffId && l.date.startsWith(ym) && l.type === "CHECK-IN").map(l => l.date))];
+      let totalMins=0, gross=0;
+      dates.forEach(d => { const ds = getDayStats(r.staffId,d); totalMins += ds.workedMin; gross += ds.earned; });
+      const adj = state.adjustments[`${ym}_${r.staffId}`] || { advance:0, deduction:0, otBonus:0 };
+      const net = Math.max(0, gross + Number(adj.otBonus||0) - Number(adj.advance||0) - Number(adj.deduction||0));
+      lines.push([r.staffId, `"${r.name}"`, `"${r.role}"`, r.salary, dates.length, fmtHM(totalMins), Math.round(gross), adj.otBonus, adj.advance, adj.deduction, Math.round(net)].join(","));
+    });
+    downloadFile(lines.join("\n"), `Fiza_Payroll_${ym}.csv`, "text/csv");
+  };
+
+  document.getElementById("btnExportIndivCsv").onclick = () => {
+    const sid = document.getElementById("indivStaffSelect").value || "FG01";
+    const ym = document.getElementById("indivMonth").value || todayISO().slice(0,7);
+    const st = state.roster.find(r => r.staffId === sid) || { name: sid, salary: 0 };
+    const dates = [...new Set(state.logs.filter(l => l.staffId === sid && l.date.startsWith(ym) && l.type === "CHECK-IN").map(l => l.date))].sort();
+    const lines = [`"FIZA GROUP - INDIVIDUAL STATEMENT (${sid} - ${st.name}) - ${ym}"`, "Sl,Date,Check-In,Check-Out,Worked Hours,Day Amount,Status"];
+    let totalMins = 0, totalEarned = 0;
+    dates.forEach((dt, i) => {
+      const ds = getDayStats(sid, dt);
+      totalMins += ds.workedMin;
+      totalEarned += ds.earned;
+      lines.push([i+1, formatDate(dt), ds.inLog?ds.inLog.time:"-", ds.outDisplay, fmtHM(ds.workedMin), ds.earned, ds.isAuto?"Auto 7:00 PM":"Completed"].join(","));
+    });
+    lines.push(["", "TOTAL", "", `${dates.length} Days`, fmtHM(totalMins), totalEarned, ""].join(","));
+    downloadFile(lines.join("\n"), `Fiza_${sid}_Monthly_Report_${ym}.csv`, "text/csv");
+  };
+
+  document.getElementById("btnDownloadBackup").onclick = () => {
+    downloadFile(JSON.stringify(state, null, 2), `Fiza_UltraPro_Backup_${todayISO()}.json`, "application/json");
+  };
+  document.getElementById("btnTriggerRestore").onclick = () => document.getElementById("restoreFileInput").click();
+  document.getElementById("restoreFileInput").onchange = e => {
+    const f = e.target.files[0]; if (!f) return;
+    const rd = new FileReader();
+    rd.onload = () => {
+      try {
+        const parsed = JSON.parse(rd.result);
+        if (parsed.roster && parsed.logs) {
+          state.roster = parsed.roster;
+          state.logs = parsed.logs;
+          state.adjustments = parsed.adjustments || {};
+          state.audit = parsed.audit || [];
+          logAudit("RESTORE_BACKUP", `Restored from ${f.name}`);
+          renderAll();
+          toast("Backup restored!");
+        }
+      } catch (err) { toast("Invalid backup file!"); }
+    };
+    rd.readAsText(f);
+  };
+
+  function downloadFile(content, name, type) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([content], { type }));
+    a.download = name;
+    a.click();
+  }
+
+  // BOOT
+  renderAll();
+  fetchGps();
+  syncCloud(false);
+  setInterval(() => syncCloud(false), 30000);
+</script>
+</body>
+</html>
