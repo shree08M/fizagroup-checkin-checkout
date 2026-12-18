@@ -902,6 +902,66 @@
       }
     }
   </style>
+
+  <!-- Firebase Real-Time Sync Ready (Paste your firebaseConfig below once created) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import {
+      getFirestore, collection, addDoc, onSnapshot, query, orderBy, deleteDoc, doc, setDoc
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    // 👉 PASTE YOUR FIREBASE CONFIG KEYS HERE (from console.firebase.google.com)
+    const FIREBASE_CONFIG = {
+      apiKey: "PASTE_YOUR_API_KEY",
+      authDomain: "PASTE_YOUR_PROJECT.firebaseapp.com",
+      projectId: "PASTE_YOUR_PROJECT_ID",
+      storageBucket: "PASTE_YOUR_PROJECT.appspot.com",
+      messagingSenderId: "PASTE_SENDER_ID",
+      appId: "PASTE_APP_ID"
+    };
+
+    window.FG_FIREBASE = {
+      enabled: !FIREBASE_CONFIG.apiKey.startsWith("PASTE_"),
+      db: null
+    };
+
+    if (window.FG_FIREBASE.enabled) {
+      try {
+        const fbApp = initializeApp(FIREBASE_CONFIG);
+        const db = getFirestore(fbApp);
+        window.FG_FIREBASE.db = db;
+        window.FG_FIREBASE.saveLog = async (record) => {
+          await setDoc(doc(db, "logs", String(record.id)), record);
+        };
+        window.FG_FIREBASE.saveRoster = async (rosterObj) => {
+          const entries = Object.entries(rosterObj || {});
+          for (const [sid, data] of entries) {
+            await setDoc(doc(db, "roster", sid), data, { merge: true });
+          }
+        };
+        window.FG_FIREBASE.deleteLog = async (logId) => {
+          await deleteDoc(doc(db, "logs", String(logId)));
+        };
+        window.FG_FIREBASE.subscribe = (onLogs, onRoster) => {
+          const qLogs = query(collection(db, "logs"), orderBy("id", "desc"));
+          onSnapshot(qLogs, (snap) => {
+            const list = snap.docs.map(d => d.data());
+            onLogs(list);
+          });
+          onSnapshot(collection(db, "roster"), (snap) => {
+            const obj = {};
+            snap.docs.forEach(d => { obj[d.id] = d.data(); });
+            onRoster(obj);
+          });
+        };
+        console.log("Firebase Real-Time Sync ACTIVE");
+      } catch (e) {
+        console.warn("Firebase init error:", e);
+        window.FG_FIREBASE.enabled = false;
+      }
+    }
+  </script>
+
 </head>
 <body>
 
@@ -1227,7 +1287,7 @@ function doGet(e) {
           <button class="btn-sm" onclick="toggleUrlVisibility()">Show / Hide URL</button>
           <button class="btn-sm" onclick="openGasHelp()">📄 Get Script Code</button>
         </div>
-        <input type="text" id="gasUrlInput" class="admin-input" placeholder="https://script.google.com/macros/s/.../exec" style="margin-bottom:8px;" />
+        <input type="text" id="gasUrlInput" class="admin-input" value="https://script.google.com/macros/s/AKfycbxwTB5iF7Op_yJdJFQgO2BkexD76FW3PTZKy9DT5LG3AtHAFbnZiLpiQUDE3h2wZpW3vA/exec" placeholder="https://script.google.com/macros/s/.../exec" style="margin-bottom:8px;" />
         <div class="sync-row">
           <button class="btn-sm btn-blue" onclick="connectAndSync()">Sync All Devices Now</button>
           <span id="syncStatusText" style="font-size:12px; font-weight:800; color:#15803d;">Local Mode Ready • Showing saved device records</span>
@@ -1433,6 +1493,7 @@ function doGet(e) {
     const LS_ROSTER_KEY = "fg_staff_roster_v4";
     const LS_GAS_URL = "fg_gas_webapp_url_v4";
     const LS_QUEUE_KEY = "fg_sync_queue_v4";
+    const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbxwTB5iF7Op_yJdJFQgO2BkexD76FW3PTZKy9DT5LG3AtHAFbnZiLpiQUDE3h2wZpW3vA/exec";
 
     const SHIFT_START_MIN = 7 * 60 + 40;
     const SHIFT_END_MIN = 19 * 60;
@@ -1491,7 +1552,7 @@ function doGet(e) {
       updateCloudBadgeUI();
       initHybridLocationEngine();
 
-      const savedUrl = safeGet(LS_GAS_URL, "");
+      const savedUrl = safeGet(LS_GAS_URL, "") || DEFAULT_GAS_URL;
       const urlInput = document.getElementById("gasUrlInput");
       if (urlInput) urlInput.value = savedUrl;
 
@@ -1661,15 +1722,38 @@ function doGet(e) {
         }
       });
 
+      // Auto Check-Out at 07:00:00 PM if staff checked in and forgot to check out
+      // Applies on any past date, OR on today after 7:00 PM (19:00)
+      let isAutoOut = false;
+      const now = new Date();
+      const todayIso = getTodayISO();
+      const nowMinutes = now.getHours() * 60 + now.getMinutes();
+
+      if (firstIn && !lastOut) {
+        if (dateIso < todayIso || (dateIso === todayIso && nowMinutes >= SHIFT_END_MIN)) {
+          lastOut = {
+            id: "AUTO_" + staffId + "_" + dateIso,
+            date: dateIso,
+            time: "07:00:00 PM",
+            staffId: staffId,
+            type: "CHECK-OUT",
+            isAuto: true
+          };
+          lastOutMin = SHIFT_END_MIN;
+          isAutoOut = true;
+        }
+      }
+
       let workedMinutes = 0;
       if (firstInMin !== null && lastOutMin !== null && lastOutMin > firstInMin) {
-        workedMinutes = lastOutMin - firstInMin;
+        workedMinutes = Math.min(lastOutMin - firstInMin, DAILY_DUTY_MINUTES);
       }
 
       return {
         hasAnyPunch: dayLogs.length > 0,
         firstIn,
         lastOut,
+        isAutoOut,
         workedMinutes,
         workedHoursDecimal: workedMinutes / 60
       };
@@ -1955,6 +2039,17 @@ function doGet(e) {
       renderLocalRecent();
     }
 
+    
+    function normalizeDateISO(val) {
+      if (!val) return "";
+      const s = String(val).trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+      if (s.includes("T") && /^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+      const dmy = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+      if (dmy) return dmy[3] + "-" + String(dmy[2]).padStart(2, "0") + "-" + String(dmy[1]).padStart(2, "0");
+      return s;
+    }
+
     function getTodayISO() {
       const d = new Date();
       return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
@@ -2235,13 +2330,21 @@ function doGet(e) {
     }
 
     function enqueuePayload(payload) {
+      if (window.FG_FIREBASE && window.FG_FIREBASE.enabled) {
+        if (payload && payload.action === "SAVE_ROSTER" && payload.roster) {
+          window.FG_FIREBASE.saveRoster(payload.roster).catch(() => {});
+        } else if (payload && payload.id) {
+          window.FG_FIREBASE.saveLog(payload).catch(() => {});
+        }
+        return;
+      }
       syncQueue.push(payload);
       saveQueue();
       flushSyncQueue().catch(() => {});
     }
 
     async function flushSyncQueue() {
-      const url = (safeGet(LS_GAS_URL, "") || "").trim();
+      const url = (safeGet(LS_GAS_URL, "") || DEFAULT_GAS_URL).trim();
       if (!url || syncQueue.length === 0) {
         updateCloudBadgeUI();
         return;
@@ -2268,10 +2371,10 @@ function doGet(e) {
     function openAdminDashboard() {
       document.getElementById("staffPortalView").classList.add("hidden");
       document.getElementById("adminDashboardView").classList.remove("hidden");
-      document.getElementById("filterDate").value = getTodayISO();
+      document.getElementById("filterDate").value = ""; // Show all logs immediately (no Clear Filters needed)
       document.getElementById("monthlyReportMonth").value = getCurrentMonthISO();
       const urlBox = document.getElementById("gasUrlInput");
-      const savedUrl = safeGet(LS_GAS_URL, "");
+      const savedUrl = safeGet(LS_GAS_URL, "") || DEFAULT_GAS_URL;
       if (urlBox && !urlBox.value.trim() && savedUrl) urlBox.value = savedUrl;
       renderAdminDashboard();
       if ((urlBox && urlBox.value.trim()) || savedUrl) {
@@ -2329,7 +2432,7 @@ function doGet(e) {
 
     async function connectAndSync(silent) {
       const urlBox = document.getElementById("gasUrlInput");
-      const url = (urlBox ? urlBox.value : safeGet(LS_GAS_URL, "")).trim();
+      const url = (urlBox ? urlBox.value : (safeGet(LS_GAS_URL, "") || DEFAULT_GAS_URL)).trim();
       safeSet(LS_GAS_URL, url);
       updateCloudBadgeUI();
 
@@ -2360,7 +2463,7 @@ function doGet(e) {
 
         const map = new Map();
         logs.forEach(l => map.set(l.id, l));
-        remoteLogs.forEach(r => { if (r && r.id) map.set(String(r.id), r); });
+        remoteLogs.forEach(r => { if (r && r.id) { r.date = normalizeDateISO(r.date); map.set(String(r.id), r); } });
         logs = Array.from(map.values()).sort((a, b) => (String(b.id) > String(a.id) ? 1 : -1));
         saveLogs();
 
@@ -2411,7 +2514,7 @@ function doGet(e) {
       const status = document.getElementById("filterStatus").value;
 
       return logs.filter(l => {
-        if (date && l.date !== date) return false;
+        if (date && normalizeDateISO(l.date) !== date) return false;
         if (role !== "ALL" && l.role !== role) return false;
         if (status !== "ALL" && l.type !== status) return false;
         if (q) {
@@ -2451,6 +2554,38 @@ function doGet(e) {
       renderAdminDashboard();
     }
 
+    function editLogTime(logId) {
+      const item = logs.find(l => l.id === logId);
+      if (!item) return;
+      const newTime = prompt(
+        "Edit " + item.type + " Time for " + item.staffId + " (" + item.name + ")\n" +
+        "Date: " + getDisplayDate(item.date) + "\n" +
+        "Format: e.g. 07:00:00 PM or 06:45 PM",
+        item.time
+      );
+      if (newTime === null) return;
+      const cleaned = newTime.trim().toUpperCase();
+      if (!cleaned) {
+        alert("Time cannot be empty!");
+        return;
+      }
+      if (parseTimeToMinutes(cleaned) === null) {
+        alert("Invalid time format! Use format like 07:00:00 PM or 06:30 PM.");
+        return;
+      }
+      item.time = cleaned;
+      item.editedByAdmin = true;
+      saveLogs();
+      if (window.FG_FIREBASE && window.FG_FIREBASE.enabled && window.FG_FIREBASE.saveLog) {
+        window.FG_FIREBASE.saveLog(item).catch(() => {});
+      } else {
+        enqueuePayload(item);
+      }
+      renderAdminDashboard();
+      renderMonthlyReport();
+      alert("✅ Time updated to " + cleaned + "!");
+    }
+
     function deleteAdminLog(logId) {
       if (!deleteModeUnlocked) {
         alert("🔒 Delete is LOCKED! Tap '🔒 Delete: LOCKED' button above and enter PIN 5555 to unlock.");
@@ -2466,6 +2601,9 @@ function doGet(e) {
       }
       logs = logs.filter(l => l.id !== logId);
       saveLogs();
+      if (window.FG_FIREBASE && window.FG_FIREBASE.enabled && window.FG_FIREBASE.deleteLog) {
+        window.FG_FIREBASE.deleteLog(logId).catch(() => {});
+      }
       renderAdminDashboard();
       renderMonthlyReport();
       alert("✅ Record deleted safely.");
@@ -2529,7 +2667,10 @@ function doGet(e) {
               <td>${payCell}</td>
               <td>${l.vehicle}</td>
               <td>${mapHtml}</td>
-              <td class="no-print">${deleteModeUnlocked ? `<button class="btn-sm btn-red" style="padding:4px 8px;" onclick="deleteAdminLog('${l.id}')">Del</button>` : `<button class="btn-sm" style="padding:4px 8px; opacity:0.65; background:#e2e8f0; color:#475569; border-color:#cbd5e1;" onclick="deleteAdminLog('${l.id}')" title="Locked — Unlock above">🔒</button>`}</td>
+              <td class="no-print" style="white-space:nowrap;">
+                <button class="btn-sm btn-blue" style="padding:4px 8px; margin-right:4px;" onclick="editLogTime('${l.id}')" title="Edit Time">✏️ Edit</button>
+                ${deleteModeUnlocked ? `<button class="btn-sm btn-red" style="padding:4px 8px;" onclick="deleteAdminLog('${l.id}')">Del</button>` : `<button class="btn-sm" style="padding:4px 8px; opacity:0.65; background:#e2e8f0; color:#475569; border-color:#cbd5e1;" onclick="deleteAdminLog('${l.id}')" title="Locked — Unlock above">🔒</button>`}
+              </td>
             </tr>
           `;
         }).join("");
@@ -2560,7 +2701,7 @@ function doGet(e) {
             <td>${info.vehicle}</td>
             <td>${salaryCell}</td>
             <td style="color:#15803d;">${pair.firstIn ? pair.firstIn.time : "-"}</td>
-            <td style="color:#dc2626;">${pair.lastOut ? pair.lastOut.time : "-"}</td>
+            <td style="color:#dc2626;">${pair.lastOut ? (pair.isAutoOut ? pair.lastOut.time + ' <span style="font-size:10px;background:#fef3c7;color:#92400e;padding:1px 4px;border-radius:4px;">AUTO</span>' : pair.lastOut.time) : "-"}</td>
             <td><b>${pair.workedMinutes > 0 ? formatMinutesToHM(pair.workedMinutes) : "-"}</b></td>
             <td>${statusBadge}</td>
             <td class="no-print"><button class="btn-sm" onclick="editRosterSlot('${id}')">Edit</button></td>
@@ -2689,7 +2830,7 @@ function doGet(e) {
             dailyDetails.push({
               dateIso,
               firstIn: pair.firstIn ? pair.firstIn.time : "Missing IN",
-              lastOut: pair.lastOut ? pair.lastOut.time : "Missing OUT",
+              lastOut: pair.lastOut ? (pair.isAutoOut ? "07:00:00 PM (AUTO)" : pair.lastOut.time) : "Missing OUT",
               workedMinutes: pair.workedMinutes,
               workedHoursDecimal: pair.workedHoursDecimal
             });
@@ -2817,7 +2958,7 @@ function doGet(e) {
             <tr>
               <td><b>${getDisplayDate(d.dateIso)}</b></td>
               <td style="color:#15803d;">${d.firstIn}</td>
-              <td style="color:#dc2626;">${d.lastOut}</td>
+              <td style="color:#dc2626;">${d.lastOut === 'Missing OUT' ? `<span>Missing OUT</span> <button class="btn-sm btn-blue no-print" style="padding:2px 6px; font-size:10px; margin-left:4px;" onclick="quickAddCheckout('${item.staffId}', '${d.dateIso}')">+ 7:00 PM</button>` : d.lastOut}</td>
               <td><b>${d.workedMinutes > 0 ? formatMinutesToHM(d.workedMinutes) + ' (' + d.workedHoursDecimal.toFixed(2) + 'h)' : '0h 00m'}</b></td>
               <td>${formatINR(item.perHourRate)}</td>
               <td><b>${formatINR(dayPay)}</b></td>
@@ -2831,6 +2972,43 @@ function doGet(e) {
 
     function closeStaffMonthDetail() {
       document.getElementById("staffMonthDetailModal").classList.add("hidden");
+    }
+
+    function quickAddCheckout(staffId, dateIso) {
+      const info = roster[staffId] || { staffId, name: staffId, role: "DRIVER", mobile: "-", vehicle: "-" };
+      const customTime = prompt(
+        "Enter Evening Check-Out Time for " + staffId + " (" + info.name + ")\nDate: " + getDisplayDate(dateIso) + "\nDefault is 07:00:00 PM:",
+        "07:00:00 PM"
+      );
+      if (customTime === null) return;
+      const cleaned = customTime.trim().toUpperCase();
+      if (parseTimeToMinutes(cleaned) === null) {
+        alert("Invalid time format! Use format like 07:00:00 PM or 06:45 PM.");
+        return;
+      }
+      const record = {
+        id: "P" + Date.now(),
+        date: dateIso,
+        time: cleaned,
+        staffId: staffId,
+        name: info.name || staffId,
+        role: info.role || "DRIVER",
+        type: "CHECK-OUT",
+        mobile: info.mobile || "-",
+        vehicle: info.vehicle || "-",
+        lat: "",
+        lng: "",
+        place: "Manual Admin Check-Out",
+        photo: "",
+        editedByAdmin: true
+      };
+      logs.unshift(record);
+      saveLogs();
+      enqueuePayload(record);
+      renderAdminDashboard();
+      renderMonthlyReport();
+      openStaffMonthDetail(staffId);
+      alert("✅ Check-Out added at " + cleaned + " for " + staffId + "!");
     }
 
     function exportMonthlySalaryCSV() {
