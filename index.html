@@ -293,10 +293,10 @@
 
       <div id="staffActionWrap" class="hidden">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-          <span class="badge badge-green" id="deviceLockBadge">🔒 Device Locked to Staff ID</span>
+          <span class="badge badge-green" id="deviceLockBadge">✓ Logged In</span>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button class="btn btn-ghost btn-sm" id="btnRefreshGps">📍 Refresh Live GPS</button>
-            <button class="btn btn-warning btn-sm" id="btnSwitchStaff">🔑 Admin Switch Staff</button>
+            <button class="btn btn-warning btn-sm" id="btnSwitchStaff">🚪 Logout</button>
           </div>
         </div>
 
@@ -651,7 +651,7 @@
 <div id="pinModal" class="modal-backdrop hidden">
   <div class="modal" style="max-width:340px;">
     <h3 id="pinModalTitle">Enter Admin PIN</h3>
-    <input id="pinInput" type="password" inputmode="numeric" placeholder="Enter PIN (5555)" onkeydown="if(event.key==='Enter') document.getElementById('btnSubmitPin').click()" />
+    <input id="pinInput" type="password" inputmode="numeric" placeholder="Enter Admin PIN" onkeydown="if(event.key==='Enter') document.getElementById('btnSubmitPin').click()" />
     <div style="display:flex; gap:8px; margin-top:12px;">
       <button class="btn btn-primary" style="flex:1;" id="btnSubmitPin">Unlock</button>
       <button class="btn btn-ghost" id="btnCancelPin">Cancel</button>
@@ -834,11 +834,18 @@
       const data = await res.json();
 
       if (data && Array.isArray(data.roster) && data.roster.length > 0) {
-        state.roster = data.roster.map(r => ({
-          staffId: safe(r.staffId, ""), name: safe(r.name, ""), role: safe(r.role, "STAFF"),
-          mobile: safe(r.mobile, "-"), vehicle: safe(r.vehicle, "-"), salary: Number(r.salary) || 0,
-          updatedAt: safe(r.updatedAt, "")
-        })).filter(r => r.staffId);
+        const prevPins = {};
+        state.roster.forEach(old => { if (old.pin) prevPins[old.staffId] = String(old.pin).trim(); });
+        state.roster = data.roster.map(r => {
+          const sid = safe(r.staffId, "");
+          const cloudPin = (r.pin !== undefined && r.pin !== null && String(r.pin).trim() !== "" && String(r.pin).trim() !== "undefined") ? String(r.pin).trim() : "";
+          return {
+            staffId: sid, name: safe(r.name, ""), role: safe(r.role, "STAFF"),
+            mobile: safe(r.mobile, "-"), vehicle: safe(r.vehicle, "-"), salary: Number(r.salary) || 0,
+            pin: cloudPin || prevPins[sid] || "",
+            updatedAt: safe(r.updatedAt, "")
+          };
+        }).filter(r => r.staffId);
       } else if (state.roster.length === 0) {
         state.roster = DEFAULT_ROSTER;
       }
@@ -992,7 +999,7 @@
       loginBox.classList.add("hidden");
       actionWrap.classList.remove("hidden");
       const badge = document.getElementById("deviceLockBadge");
-      if (badge) badge.textContent = `🔒 Locked to ${lockedId}`;
+      if (badge) badge.textContent = `✓ Logged In: ${lockedId}`;
     } else {
       loginBox.classList.remove("hidden");
       actionWrap.classList.add("hidden");
@@ -1535,13 +1542,11 @@
   };
 
   document.getElementById("btnSwitchStaff").onclick = () => {
-    askPin("Admin PIN to Unlock Device", () => {
-      state.deviceLockedStaffId = "";
-      state.selectedStaffId = "";
-      saveLocal();
-      renderStaffSelect();
-      toast("Device unlocked! Another staff can log in.");
-    });
+    state.deviceLockedStaffId = "";
+    state.selectedStaffId = "";
+    saveLocal();
+    renderStaffSelect();
+    toast("Logged out! Next staff can log in with ID & PIN.");
   };
   document.getElementById("btnRefreshGps").onclick = fetchGps;
   document.getElementById("btnTopSync").onclick = () => syncCloud(true);
