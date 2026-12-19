@@ -3,25 +3,25 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#FFFFFF" />
+  <meta name="theme-color" content="#050B18" />
   <title>Fiza Group — Attendance & Payroll Suite</title>
   <link rel="manifest" href="manifest.json">
   <style>
     :root {
-  --bg: #FFFFFF;
-  --surface: #FCFBFA;
-  --surface-2: #F7F4EE;
-  --border: rgba(184, 134, 11, 0.28);
-  --text: #1A1A1A;
-  --muted: #646059;
-  --primary: #B8860B;
-  --primary-2: #9A7209;
-  --success: #047857;
-  --danger: #DC2626;
-  --warning: #B45309;
-  --info: #B8860B;
-  --radius: 14px;
-  --shadow: 0 10px 28px -14px rgba(15, 23, 42, 0.10);
+      --bg: #050B18;
+      --surface: #0B1528;
+      --surface-2: #111F3A;
+      --border: rgba(212, 175, 55, 0.45);
+      --text: #F8FAFC;
+      --muted: #CBD5E1;
+      --primary: #D4AF37;
+      --primary-2: #B8860B;
+      --success: #16A34A;
+      --danger: #DC2626;
+      --warning: #F59E0B;
+      --info: #38BDF8;
+      --radius: 14px;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
     }
     * {
       box-sizing: border-box;
@@ -42,7 +42,7 @@
 
     /* Header */
     header {
-      background: rgba(255, 255, 255, 0.96);
+      background: rgba(5, 11, 24, 0.96);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
       padding: 12px 14px;
@@ -67,12 +67,12 @@
       font-weight: 900; font-size: 16px; color: #fff;
       box-shadow: 0 4px 14px rgba(184, 134, 11, 0.30);
     }
-    .brand h1 { font-size: 16px; font-weight: 800; letter-spacing: .3px; line-height: 1.15; }
-    .brand p { font-size: 11px; color: #646059; font-weight: 600; }
+    .brand h1 { font-size: 16px; font-weight: 800; letter-spacing: .3px; line-height: 1.15; color: #F5D061; }
+    .brand p { font-size: 11px; color: #D4AF37; font-weight: 600; }
 
-    /* Buttons */
+    /* Buttons — Royal Dark Navy & 24K Gold Glow */
     .btn {
-      border: 1px solid transparent;
+      border: 1px solid rgba(212, 175, 55, 0.35);
       border-radius: 10px;
       padding: 9px 14px;
       font-size: 12.5px;
@@ -82,17 +82,51 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      transition: transform .08s ease, opacity .15s ease;
+      transition: transform .12s ease, box-shadow .18s ease, opacity .15s ease;
       white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
     }
+    .btn:hover { transform: translateY(-1px); }
     .btn:active { transform: scale(0.97); }
-    .btn:disabled { opacity: 0.48; cursor: not-allowed; }
-    .btn-primary { background: linear-gradient(135deg, var(--primary), var(--primary-2)); color: #fff; }
-    .btn-success { background: linear-gradient(135deg, #16a34a, #15803d); color: #fff; }
-    .btn-danger { background: linear-gradient(135deg, #dc2626, #b91c1c); color: #fff; }
-    .btn-warning { background: linear-gradient(135deg, #d97706, #b45309); color: #fff; }
-    .btn-wa { background: linear-gradient(135deg, #16a34a, #128c7e); color: #fff; }
-    .btn-ghost { background: var(--surface-2); color: var(--text); border-color: var(--border); }
+    .btn:disabled { opacity: 0.48; cursor: not-allowed; box-shadow: none; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #F5D061, #B8860B);
+      color: #050B18;
+      border-color: #F5D061;
+      font-weight: 800;
+      box-shadow: 0 0 14px rgba(212, 175, 55, 0.35);
+    }
+    .btn-success {
+      background: linear-gradient(180deg, #0D3B26, #072216);
+      color: #4ADE80;
+      border-color: #22C55E;
+      box-shadow: 0 0 12px rgba(34, 197, 94, 0.25);
+    }
+    .btn-danger {
+      background: linear-gradient(180deg, #451015, #27080B);
+      color: #F87171;
+      border-color: #EF4444;
+      box-shadow: 0 0 12px rgba(239, 68, 68, 0.25);
+    }
+    .btn-warning {
+      background: linear-gradient(180deg, #422A06, #241603);
+      color: #FBBF24;
+      border-color: #F59E0B;
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.25);
+    }
+    .btn-wa {
+      background: linear-gradient(135deg, #16A34A, #0F766E);
+      color: #FFFFFF;
+      border-color: #4ADE80;
+      box-shadow: 0 0 12px rgba(22, 163, 74, 0.30);
+    }
+    .btn-ghost {
+      background: linear-gradient(180deg, #10203F, #081226);
+      color: #E2E8F0;
+      border-color: rgba(56, 189, 248, 0.45);
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.15);
+    }
     .btn-sm { padding: 6px 10px; font-size: 11.5px; border-radius: 8px; }
 
     /* Status strip */
@@ -128,7 +162,7 @@
       margin-bottom: 14px;
       box-shadow: var(--shadow);
     }
-    .card-title { font-size: 14.5px; font-weight: 800; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .card-title { font-size: 14.5px; font-weight: 800; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; color: #F5D061; }
     label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 5px; font-weight: 700; text-transform: uppercase; letter-spacing: .3px; }
     input, select, textarea {
       width: 100%;
@@ -141,7 +175,7 @@
       font-weight: 600;
       outline: none;
     }
-    input:focus, select:focus, textarea:focus { border-color: var(--info); }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); }
 
     .grid { display: grid; gap: 12px; }
     .grid-2 { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
@@ -150,19 +184,20 @@
 
     /* KPI */
     .kpi-card {
-      background: linear-gradient(145deg, #1e293b, #0f172a);
-      border: 1px solid var(--border);
+      background: linear-gradient(145deg, #0E1C38, #071022);
+      border: 1px solid rgba(212, 175, 55, 0.50);
       border-radius: 14px;
       padding: 14px;
       text-align: center;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
     }
     .kpi-num { font-size: 26px; font-weight: 900; line-height: 1.1; }
     .kpi-lbl { font-size: 10.5px; color: var(--muted); text-transform: uppercase; font-weight: 800; letter-spacing: .5px; margin-top: 4px; }
 
     /* Staff Hero */
     .staff-hero {
-      background: linear-gradient(145deg, #1e293b, #162033);
-      border: 1px solid var(--border);
+      background: linear-gradient(145deg, #10203F, #081226);
+      border: 1px solid rgba(212, 175, 55, 0.45);
       border-radius: 14px;
       padding: 16px;
       margin: 14px 0;
@@ -190,15 +225,15 @@
       border: 1px solid var(--border); border-radius: 10px;
       padding: 10px 14px; font-size: 12.5px; font-weight: 800; cursor: pointer;
     }
-    .tab-btn.active { background: var(--primary); color: #fff; border-color: #60a5fa; }
+    .tab-btn.active { background: linear-gradient(135deg, #F5D061, #B8860B); color: #050B18; border-color: #F5D061; }
 
     /* Tables */
-    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; background: #0f172a; }
+    .table-wrap { overflow-x: auto; border: 1px solid rgba(212, 175, 55, 0.45); border-radius: 12px; background: #071022; }
     table { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 1060px; }
-    th, td { padding: 10px 8px; border-bottom: 1px solid #243044; text-align: left; vertical-align: middle; white-space: nowrap; }
-    th { background: #1e293b; color: #e2e8f0; font-weight: 800; position: sticky; top: 0; }
-    tr:hover td { background: rgba(56, 189, 248, 0.04); }
-    tfoot td { background: #1e293b; font-weight: 900; border-top: 2px solid #475569; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid rgba(212, 175, 55, 0.18); text-align: left; vertical-align: middle; white-space: nowrap; }
+    th { background: #10203F; color: #F5D061; font-weight: 800; position: sticky; top: 0; }
+    tr:hover td { background: rgba(212, 175, 55, 0.08); }
+    tfoot td { background: #10203F; color: #F5D061; font-weight: 900; border-top: 2px solid rgba(212, 175, 55, 0.55); }
     .photo-thumb { width: 42px; height: 42px; border-radius: 8px; object-fit: cover; border: 1px solid var(--border); cursor: pointer; display: block; }
     .gps-link { color: #38bdf8; text-decoration: none; font-weight: 700; }
     .gps-link:hover { text-decoration: underline; }
@@ -218,13 +253,13 @@
       border-radius: 18px; padding: 18px; width: 100%; max-width: 480px;
       max-height: 90vh; overflow-y: auto; box-shadow: 0 24px 60px rgba(0,0,0,.6);
     }
-    .modal h3 { font-size: 16px; font-weight: 800; margin-bottom: 12px; }
+    .modal h3 { font-size: 16px; font-weight: 800; margin-bottom: 12px; color: #F5D061; }
     video { width: 100%; border-radius: 12px; background: #000; transform: scaleX(-1); }
 
     /* Toast */
     .toast {
       position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
-      background: #0f172a; color: #fff; border: 1px solid #38bdf8;
+      background: #0B1528; color: #fff; border: 1px solid #D4AF37;
       padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 700;
       z-index: 200; box-shadow: 0 12px 30px rgba(0,0,0,.5);
     }
@@ -249,7 +284,7 @@
 <header>
   <div class="header-inner">
     <div class="brand">
-      <img src="101717 (1).png" alt="Fiza Group Logo" style="width:44px; height:44px; object-fit:contain; border-radius:10px; background:#FFFFFF; padding:2px; border:1px solid rgba(184,134,11,0.35);">
+      <img src="101717 (1).png" alt="Fiza Group Logo" style="width:44px; height:44px; object-fit:contain; border-radius:10px; background:#050B18; padding:2px; border:1px solid rgba(212,175,55,0.65);">
       <div>
         <h1>FIZA GROUP </h1>
         <p>Pure Hourly Payroll (÷ 28 Days) • 07:40 AM – 07:10 PM (Auto Out)</p>
@@ -274,9 +309,9 @@
   <div id="staffView">
     <div class="card">
       <!-- SECURE STAFF LOGIN (ANTI-MISUSE: ID + PIN + 1 PHONE DEVICE LOCK) -->
-      <div id="staffLoginBox" style="background:#0f172a; border:1px solid #334155; border-radius:14px; padding:16px; margin-bottom:14px;">
-        <div style="font-size:14.5px; font-weight:800; color:#38bdf8; margin-bottom:4px;">🔒 Staff Secure Login (No Proxy / Anti-Misuse)</div>
-        <div style="font-size:11.5px; color:#94a3b8; margin-bottom:12px;">Enter your Staff ID &amp; 4-digit PIN (default PIN = last 4 digits of your mobile, or 1234). Once logged in, this phone locks to your ID.</div>
+      <div id="staffLoginBox" style="background:#071022; border:1px solid rgba(212,175,55,0.45); border-radius:14px; padding:16px; margin-bottom:14px;">
+        <div style="font-size:14.5px; font-weight:800; color:#F5D061; margin-bottom:4px;">🔒 Staff Secure Login (No Proxy / Anti-Misuse)</div>
+        <div style="font-size:11.5px; color:#CBD5E1; margin-bottom:12px;">Enter your Staff ID &amp; 4-digit PIN (default PIN = last 4 digits of your mobile, or 1234). Once logged in, this phone locks to your ID.</div>
         <div class="grid grid-3">
           <div>
             <label for="loginStaffId">Staff ID</label>
@@ -326,7 +361,7 @@
         <button class="punch-btn punch-out" id="btnCheckOut">
           <div class="punch-title">🌙 CHECK-OUT</div>
           <div class="punch-kn">ಸಂಜೆ ನಿರ್ಗಮನ (Selfie + GPS Watermark)</div>
-          <div class="punch-sub" id="checkOutSub">Auto Out: 07:00 PM</div>
+          <div class="punch-sub" id="checkOutSub">Auto Out: 07:10 PM</div>
         </button>
       </div>
       </div><!-- /staffActionWrap -->
@@ -363,7 +398,7 @@
     <div class="grid grid-4 kpi-grid-hide-print" style="margin-bottom:14px;">
       <div class="kpi-card"><div class="kpi-num" style="color:#60a5fa;" id="statTotal">0</div><div class="kpi-lbl">Staff Days Logged</div></div>
       <div class="kpi-card"><div class="kpi-num" style="color:#4ade80;" id="statPresent">0 / 1</div><div class="kpi-lbl">Today Present</div></div>
-      <div class="kpi-card"><div class="kpi-num" style="color:#fbbf24;" id="statAutoOut">0</div><div class="kpi-lbl">7:00 PM Auto Out</div></div>
+      <div class="kpi-card"><div class="kpi-num" style="color:#fbbf24;" id="statAutoOut">0</div><div class="kpi-lbl">7:10 PM Auto Out</div></div>
       <div class="kpi-card"><div class="kpi-num" style="color:#38bdf8;" id="statNetPayroll">₹0</div><div class="kpi-lbl">Month Net Payroll</div></div>
     </div>
 
@@ -385,7 +420,7 @@
           <option value="">All Days</option>
           <option value="OPEN">On Duty (Missing Out)</option>
           <option value="COMPLETE">Completed (In & Out)</option>
-          <option value="AUTO">7:00 PM Auto Out</option>
+          <option value="AUTO">7:10 PM Auto Out</option>
         </select>
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;" class="no-print">
@@ -481,7 +516,7 @@
         </div>
       </div>
       <div style="font-size:11.5px; color:#38bdf8; margin-bottom:10px;" class="no-print">
-        ℹ️ <strong>Pure Hourly Calculation:</strong> No half-day or late deduction. Formula: <code>Worked Minutes × ((Monthly Salary ÷ Basis Days) ÷ 680 mins)</code>. Working extra days without weekoff adds extra pay automatically.
+        ℹ️ <strong>Pure Hourly Calculation:</strong> No half-day or late deduction. Formula: <code>Worked Minutes × ((Monthly Salary ÷ Basis Days) ÷ 690 mins)</code>. Working extra days without weekoff adds extra pay automatically.
       </div>
       <div class="table-wrap">
         <table>
@@ -532,7 +567,7 @@
             <div id="indivPrintMeta" style="font-size:12px; margin-top:4px;"></div>
           </div>
           <div style="text-align:right; font-size:11px;">
-            Basis: Pure Hourly (÷ 28 Days)<br/>Shift: 07:40 AM – 07:00 PM (680 mins)
+            Basis: Pure Hourly (÷ 28 Days)<br/>Shift: 07:40 AM – 07:10 PM (690 mins)
           </div>
         </div>
       </div>
@@ -665,8 +700,8 @@
 <script>
   const ADMIN_PIN = "5555";
   const SHIFT_START_MIN = 7 * 60 + 40; // 07:40 AM
-  const SHIFT_END_MIN = 19 * 60;       // 07:00 PM (1140 mins)
-  const STANDARD_DAY_MIN = SHIFT_END_MIN - SHIFT_START_MIN; // 680 mins (11h 20m)
+  const SHIFT_END_MIN = 19 * 60 + 10;  // 07:10 PM (1150 mins)
+  const STANDARD_DAY_MIN = SHIFT_END_MIN - SHIFT_START_MIN; // 690 mins (11h 30m)
   const DEFAULT_BASIS_DAYS = 28;       // 2 weekoffs
 
   const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzYRrnkn3phKx9ScRF05kiIhZ2tW2ScZUcb2Phbcn2gWNbBydCeGzXLilP8rLsfjSoomg/exec";
@@ -888,7 +923,7 @@
     } catch (e) {}
   }
 
-  /* 7:00 PM AUTO CHECK-OUT (TODAY AFTER 7 PM + PAST OPEN DAYS) */
+  /* 7:10 PM AUTO CHECK-OUT (TODAY AFTER 7 PM + PAST OPEN DAYS) */
   async function runAutoCheckout() {
     const today = todayISO();
     const isPast7PM = (new Date().getHours() * 60 + new Date().getMinutes()) >= SHIFT_END_MIN;
@@ -1039,7 +1074,7 @@
       document.getElementById("checkOutSub").textContent = `Done: ${ds.outLog.time}`;
     } else {
       btnOut.disabled = !ds.inLog; btnOut.className = ds.inLog ? "punch-btn punch-out" : "punch-btn punch-done";
-      document.getElementById("checkOutSub").textContent = ds.inLog ? "Auto Out: 07:00 PM" : "Check-In First";
+      document.getElementById("checkOutSub").textContent = ds.inLog ? "Auto Out: 07:10 PM" : "Check-In First";
     }
 
     document.getElementById("todayDutyStatus").textContent = ds.inLog && (ds.outLog || ds.isAuto)
@@ -1050,7 +1085,7 @@
     document.getElementById("staffTodayList").innerHTML = todayPunches.length === 0
       ? "No punches yet today."
       : todayPunches.map(p => `
-        <div style="display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid #243044;">
+        <div style="display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid rgba(212,175,55,0.18);">
           ${p.photo && p.photo.startsWith("data:image") ? `<img class="photo-thumb" src="${p.photo}" onclick="viewPhoto('${p.id}')" />` : ""}
           <div>
             <strong style="color:${p.type==='CHECK-IN'?'#4ade80':'#f87171'};">${p.type}</strong> • ${p.time}<br/>
@@ -1107,7 +1142,7 @@
     tb.innerHTML = rows.map((r, i) => {
       const ds = getDayStats(r.staffId, r.date);
       const flags = [];
-      if (ds.isAuto) flags.push(`<span class="badge badge-amber">AUTO 7PM</span>`);
+      if (ds.isAuto) flags.push(`<span class="badge badge-amber">AUTO 7:10PM</span>`);
       else if (r.inLog && r.outLog) flags.push(`<span class="badge badge-green">COMPLETED</span>`);
       else if (r.inLog) flags.push(`<span class="badge badge-blue">ON DUTY</span>`);
       else flags.push(`<span class="badge badge-red">NO IN</span>`);
@@ -1241,7 +1276,7 @@
         const ds = getDayStats(sid, dt);
         totalMins += ds.workedMin;
         totalEarned += ds.earned;
-        const status = ds.isAuto ? "Auto 7:00 PM" : (ds.outLog ? "Completed" : "Running");
+        const status = ds.isAuto ? "Auto 7:10 PM" : (ds.outLog ? "Completed" : "Running");
         return `<tr>
           <td>${idx + 1}</td>
           <td><strong>${formatDate(dt)}</strong></td>
@@ -1660,7 +1695,7 @@
       const ds = getDayStats(sid, dt);
       totalMins += ds.workedMin;
       totalEarned += ds.earned;
-      lines.push([i+1, formatDate(dt), ds.inLog?ds.inLog.time:"-", ds.outDisplay, fmtHM(ds.workedMin), ds.earned, ds.isAuto?"Auto 7:00 PM":"Completed"].join(","));
+      lines.push([i+1, formatDate(dt), ds.inLog?ds.inLog.time:"-", ds.outDisplay, fmtHM(ds.workedMin), ds.earned, ds.isAuto?"Auto 7:10 PM":"Completed"].join(","));
     });
     lines.push(["", "TOTAL", "", `${dates.length} Days`, fmtHM(totalMins), totalEarned, ""].join(","));
     downloadFile(lines.join("\n"), `Fiza_${sid}_Monthly_Report_${ym}.csv`, "text/csv");
@@ -1703,8 +1738,8 @@
   syncCloud(false);
   setInterval(() => syncCloud(false), 30000);
 </script>
-  <footer style="text-align:center; padding:16px 10px; font-size:12px; color:#646059; opacity:0.95; margin-top:24px; border-top:1px solid rgba(184,134,11,0.22);">
-  Developed by <strong style="color:#1A1A1A;">Shreekanth M</strong> &bull; Fiza Group
+  <footer style="text-align:center; padding:16px 10px; font-size:12px; color:#CBD5E1; opacity:0.95; margin-top:24px; border-top:1px solid rgba(212,175,55,0.35);">
+  Developed by <strong style="color:#F5D061;">Shreekanth M</strong> &bull; Fiza Group
   </footer>
 </body>
 </html>
