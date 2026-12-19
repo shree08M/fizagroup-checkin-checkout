@@ -251,7 +251,7 @@
     <div class="brand">
       <div class="logo">FG</div>
       <div>
-        <h1>FIZA GROUP — ULTRA PRO</h1>
+        <h1>FIZA GROUP </h1>
         <p>Pure Hourly Payroll (÷ 28 Days) • 07:40 AM – 07:10 PM (Auto Out)</p>
       </div>
     </div>
@@ -621,7 +621,7 @@
     <div class="grid" style="margin-bottom:12px;">
       <div><label>Staff / Date</label><input id="ePairStaff" readonly /></div>
       <div><label>Check-In Time (e.g. 07:40:00 AM)</label><input id="ePairIn" /></div>
-      <div><label>Check-Out Time (e.g. 07:00:00 PM)</label><input id="ePairOut" placeholder="Leave blank if not out" /></div>
+      <div><label>Check-Out Time (e.g. 07:10:00 PM)</label><input id="ePairOut" placeholder="Leave blank if not out" /></div>
       <div><label>Vehicle No.</label><input id="ePairVehicle" /></div>
       <div><label>Admin Note / Reason</label><input id="ePairNote" placeholder="e.g. Manual correction" /></div>
     </div>
@@ -909,7 +909,7 @@
           id: `AUTO-${dt}-${sid}`,
           staffId: st.staffId, name: st.name, role: st.role,
           mobile: safe(st.mobile), vehicle: safe(st.vehicle),
-          type: "CHECK-OUT", date: dt, time: "07:00:00 PM (AUTO)",
+          type: "CHECK-OUT", date: dt, time: "07:10:00 PM (AUTO)",
           place: "Auto Check-Out", lat: "", lng: "", photo: "", editedBy: "SYSTEM",
           updatedAt: new Date().toISOString()
         };
@@ -948,7 +948,7 @@
       perDayRate,
       earned,
       isAuto,
-      outDisplay: outLog ? outLog.time : (isAuto ? "07:00:00 PM (AUTO)" : "Pending")
+      outDisplay: outLog ? outLog.time : (isAuto ? "07:10:00 PM (AUTO)" : "Pending")
     };
   }
 
@@ -1703,5 +1703,8 @@
   syncCloud(false);
   setInterval(() => syncCloud(false), 30000);
 </script>
+  <footer style="text-align:center; padding:16px 10px; font-size:12px; color:#94a3b8; opacity:0.85; margin-top:24px; border-top:1px solid rgba(255,255,255,0.08);">
+  Developed by <strong style="color:#f8fafc;">Shreekanth M</strong> &bull; Fiza Group
+  </footer>
 </body>
 </html>
