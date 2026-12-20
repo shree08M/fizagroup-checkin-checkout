@@ -10,7 +10,7 @@
     :root {
       --bg: #030712;
       --bg-2: #07122B;
-      --surface: transparent;
+      --surface: rgba(0, 0, 0, 0.32);
       --surface-2: rgba(16, 32, 66, 0.85);
       --surface-solid: #0B1528;
       --border: rgba(212, 175, 55, 0.48);
@@ -35,7 +35,7 @@
       -webkit-tap-highlight-color: transparent;
     }
     body {
-      background: transparent;
+      background: #080d14;
       background-attachment: fixed;
       color: var(--text);
       min-height: 100vh;
@@ -57,12 +57,12 @@
       background-repeat: no-repeat;
       background-position: center center;
       background-size: cover;
-      opacity: 1;
+      opacity: 0.58;
       pointer-events: none;
       z-index: 0;
       image-rendering: -webkit-optimize-contrast;
       image-rendering: high-quality;
-      filter: contrast(1.06) saturate(1.05) brightness(0.90);
+      filter: contrast(1.08) saturate(1.05) brightness(0.78);
       transform: translateZ(0);
       will-change: transform;
     }
@@ -82,7 +82,7 @@
 
     /* Header — Glass Command Bar */
     header {
-      background: transparent;
+      background: rgba(0, 0, 0, 0.42);
       border-bottom: 1px solid rgba(245, 208, 97, 0.62);
       box-shadow: none;
       padding: 12px 14px;
@@ -173,7 +173,7 @@
       box-shadow: 0 0 14px rgba(22, 163, 74, 0.35);
     }
     .btn-ghost {
-      background: transparent;
+      background: rgba(0, 0, 0, 0.45);
       color: #F1F5F9;
       border-color: rgba(56, 189, 248, 0.50);
       box-shadow: 0 0 12px rgba(56, 189, 248, 0.16);
@@ -207,7 +207,7 @@
 
     /* Glass Cards & Forms */
     .card {
-      background: transparent;
+      background: rgba(0, 0, 0, 0.30);
       border: 1px solid rgba(245, 208, 97, 0.52);
       border-radius: 20px;
       padding: 18px;
@@ -244,7 +244,7 @@
 
     /* KPI Glass Tiles */
     .kpi-card {
-      background: transparent;
+      background: rgba(0, 0, 0, 0.36);
       border: 1px solid rgba(245, 208, 97, 0.62);
       border-radius: 18px;
       padding: 16px 12px;
@@ -256,7 +256,7 @@
 
     /* Staff Hero */
     .staff-hero {
-      background: transparent;
+      background: rgba(0, 0, 0, 0.30);
       border: 1px solid rgba(245, 208, 97, 0.55);
       border-radius: 16px;
       padding: 16px;
@@ -285,12 +285,12 @@
     .punch-done { background: transparent !important; border-color: #64748b !important; box-shadow: none !important; opacity: 0.8; cursor: not-allowed; }
     .punch-title { font-size: 18px; font-weight: 900; letter-spacing: .4px; }
     .punch-kn { font-size: 13.5px; color: #fef08a; font-weight: 800; }
-    .punch-sub { font-size: 11.5px; background: rgba(0,0,0,.35); padding: 4px 13px; border-radius: 999px; font-weight: 800; margin-top: 2px; }
+    .punch-sub { font-size: 11.5px; background: rgba(0, 0, 0, 0.40); padding: 4px 13px; border-radius: 999px; font-weight: 800; margin-top: 2px; }
 
     /* Tabs */
     .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
     .tab-btn {
-      background: transparent; color: #E2E8F0;
+      background: rgba(0, 0, 0, 0.42); color: #E2E8F0;
       border: 1px solid rgba(212, 175, 55, 0.38); border-radius: 12px;
       padding: 10px 15px; font-size: 12.5px; font-weight: 800; cursor: pointer;
     }
@@ -305,13 +305,13 @@
       overflow-x: auto;
       border: 1px solid rgba(245, 208, 97, 0.45);
       border-radius: 14px;
-      background: transparent;
+      background: rgba(0, 0, 0, 0.38);
     }
     table { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 1060px; }
     th, td { padding: 11px 9px; border-bottom: 1px solid rgba(212, 175, 55, 0.16); text-align: left; vertical-align: middle; white-space: nowrap; }
-    th { background: rgba(0, 0, 0, 0.55); color: var(--gold); font-weight: 900; position: sticky; top: 0; letter-spacing: .2px; }
+    th { background: rgba(0, 0, 0, 0.25); color: var(--gold); font-weight: 900; position: sticky; top: 0; letter-spacing: .2px; }
     tr:hover td { background: rgba(212, 175, 55, 0.09); }
-    tfoot td { background: rgba(0, 0, 0, 0.55); color: var(--gold); font-weight: 900; border-top: 2px solid rgba(212, 175, 55, 0.55); }
+    tfoot td { background: rgba(0, 0, 0, 0.25); color: var(--gold); font-weight: 900; border-top: 2px solid rgba(212, 175, 55, 0.55); }
     .photo-thumb { width: 42px; height: 42px; border-radius: 9px; object-fit: cover; border: 1.5px solid var(--border); cursor: pointer; display: block; }
     .gps-link { color: #38bdf8; text-decoration: none; font-weight: 800; }
     .gps-link:hover { text-decoration: underline; }
@@ -355,6 +355,15 @@
       tfoot td { background: #f1f5f9 !important; font-weight: 900 !important; }
       .badge { border: 1px solid #000 !important; color: #000 !important; background: #fff !important; }
     }
+  
+    /* Crisp Readability Text Shadow (Zero Blur) */
+    h1, h2, h3, p, label, .card-title, .kpi-num, .kpi-lbl, .status-bar, .badge, .tab-btn, .btn-ghost, td, th, footer, #heroGpsText, #todayDutyStatus, #syncMeta {
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95), 0 0 8px rgba(0, 0, 0, 0.85);
+    }
+    .btn-primary, .tab-btn.active {
+      text-shadow: none !important;
+    }
+
   </style>
 </head>
 <body>
