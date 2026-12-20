@@ -4,13 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#030712" />
-  <title>Fiza Group — Attendance & Payroll MASTER 16K v9</title>
+  <title>Fiza Group — Attendance & Payroll MASTER 16K v9 Glass</title>
   <link rel="manifest" href="manifest.json">
   <style>
     :root {
       --bg: #030712;
       --bg-2: #07122B;
-      --surface: rgba(11, 22, 46, 0.78);
+      --surface: rgba(0, 0, 0, 0.28);
       --surface-2: rgba(16, 32, 66, 0.85);
       --surface-solid: #0B1528;
       --border: rgba(212, 175, 55, 0.48);
@@ -35,12 +35,7 @@
       -webkit-tap-highlight-color: transparent;
     }
     body {
-      background:
-        radial-gradient(circle at 15% 6%, rgba(252, 227, 138, 0.22), transparent 32%),
-        radial-gradient(circle at 85% 10%, rgba(56, 189, 248, 0.14), transparent 30%),
-        radial-gradient(circle at 50% 50%, rgba(212, 175, 55, 0.08), transparent 55%),
-        radial-gradient(circle at 50% 94%, rgba(212, 175, 55, 0.14), transparent 40%),
-        linear-gradient(168deg, #000207 0%, #050E22 45%, #01050F 100%);
+      background: #050505;
       background-attachment: fixed;
       color: var(--text);
       min-height: 100vh;
@@ -62,14 +57,23 @@
       background-repeat: no-repeat;
       background-position: center center;
       background-size: cover;
-      opacity: 0.28;
+      opacity: 0.52;
       pointer-events: none;
       z-index: 0;
       image-rendering: -webkit-optimize-contrast;
       image-rendering: high-quality;
-      filter: contrast(1.08) saturate(1.12) brightness(0.95);
+      filter: contrast(1.06) saturate(1.05) brightness(0.90);
       transform: translateZ(0);
       will-change: transform;
+    }
+
+    /* Mobile Portrait 3D Background */
+    @media (max-width: 768px) {
+      body::before {
+        background-image: url("102495.png");
+        background-size: cover;
+        background-position: center center;
+      }
     }
 
     header, .container, footer { position: relative; z-index: 2; }
@@ -78,9 +82,9 @@
 
     /* Header — Glass Command Bar */
     header {
-      background: rgba(3, 8, 22, 0.88);
-      backdrop-filter: blur(28px) saturate(150%);
-      -webkit-backdrop-filter: blur(28px) saturate(150%);
+      background: rgba(0, 0, 0, 0.38);
+      backdrop-filter: blur(12px) saturate(115%);
+      -webkit-backdrop-filter: blur(12px) saturate(115%);
       border-bottom: 1px solid rgba(245, 208, 97, 0.62);
       box-shadow: 0 10px 36px rgba(0, 0, 0, 0.65), inset 0 -1px 0 rgba(255, 243, 176, 0.18);
       padding: 12px 14px;
@@ -171,7 +175,7 @@
       box-shadow: 0 0 14px rgba(22, 163, 74, 0.35);
     }
     .btn-ghost {
-      background: rgba(16, 32, 66, 0.85);
+      background: rgba(0, 0, 0, 0.38);
       color: #F1F5F9;
       border-color: rgba(56, 189, 248, 0.50);
       box-shadow: 0 0 12px rgba(56, 189, 248, 0.16);
@@ -207,9 +211,9 @@
 
     /* Glass Cards & Forms */
     .card {
-      background: linear-gradient(155deg, rgba(13, 27, 56, 0.78), rgba(6, 13, 29, 0.84));
-      backdrop-filter: blur(28px) saturate(145%);
-      -webkit-backdrop-filter: blur(28px) saturate(145%);
+      background: rgba(0, 0, 0, 0.28);
+      backdrop-filter: blur(10px) saturate(110%);
+      -webkit-backdrop-filter: blur(10px) saturate(110%);
       border: 1px solid rgba(245, 208, 97, 0.52);
       border-radius: 20px;
       padding: 18px;
@@ -224,7 +228,7 @@
     label { display: block; font-size: 11px; color: #E2E8F0; margin-bottom: 5px; font-weight: 800; text-transform: uppercase; letter-spacing: .4px; }
     input, select, textarea {
       width: 100%;
-      background: rgba(5, 13, 30, 0.88);
+      background: rgba(0, 0, 0, 0.42);
       color: var(--text);
       border: 1px solid rgba(212, 175, 55, 0.42);
       border-radius: 11px;
@@ -246,9 +250,9 @@
 
     /* KPI Glass Tiles */
     .kpi-card {
-      background: linear-gradient(145deg, rgba(18, 36, 74, 0.86), rgba(5, 12, 28, 0.92));
-      backdrop-filter: blur(18px) saturate(135%);
-      -webkit-backdrop-filter: blur(18px) saturate(135%);
+      background: rgba(0, 0, 0, 0.30);
+      backdrop-filter: blur(10px) saturate(110%);
+      -webkit-backdrop-filter: blur(10px) saturate(110%);
       border: 1px solid rgba(245, 208, 97, 0.62);
       border-radius: 18px;
       padding: 16px 12px;
@@ -260,7 +264,7 @@
 
     /* Staff Hero */
     .staff-hero {
-      background: linear-gradient(145deg, rgba(16, 34, 70, 0.86), rgba(7, 15, 34, 0.92));
+      background: rgba(0, 0, 0, 0.26);
       border: 1px solid rgba(245, 208, 97, 0.55);
       border-radius: 16px;
       padding: 16px;
@@ -286,7 +290,7 @@
       border-color: #f87171;
       box-shadow: 0 10px 26px rgba(220, 38, 38, 0.35);
     }
-    .punch-done { background: rgba(30, 41, 59, 0.78) !important; border-color: #64748b !important; box-shadow: none !important; opacity: 0.8; cursor: not-allowed; }
+    .punch-done { background: rgba(0, 0, 0, 0.36) !important; border-color: #64748b !important; box-shadow: none !important; opacity: 0.8; cursor: not-allowed; }
     .punch-title { font-size: 18px; font-weight: 900; letter-spacing: .4px; }
     .punch-kn { font-size: 13.5px; color: #fef08a; font-weight: 800; }
     .punch-sub { font-size: 11.5px; background: rgba(0,0,0,.35); padding: 4px 13px; border-radius: 999px; font-weight: 800; margin-top: 2px; }
@@ -294,7 +298,7 @@
     /* Tabs */
     .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
     .tab-btn {
-      background: rgba(11, 22, 46, 0.82); color: #E2E8F0;
+      background: rgba(0, 0, 0, 0.35); color: #E2E8F0;
       border: 1px solid rgba(212, 175, 55, 0.38); border-radius: 12px;
       padding: 10px 15px; font-size: 12.5px; font-weight: 800; cursor: pointer;
       backdrop-filter: blur(10px);
@@ -310,13 +314,13 @@
       overflow-x: auto;
       border: 1px solid rgba(245, 208, 97, 0.45);
       border-radius: 14px;
-      background: rgba(4, 10, 24, 0.82);
+      background: rgba(0, 0, 0, 0.35);
     }
     table { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 1060px; }
     th, td { padding: 11px 9px; border-bottom: 1px solid rgba(212, 175, 55, 0.16); text-align: left; vertical-align: middle; white-space: nowrap; }
-    th { background: rgba(16, 32, 66, 0.95); color: var(--gold); font-weight: 900; position: sticky; top: 0; letter-spacing: .2px; }
+    th { background: rgba(0, 0, 0, 0.55); color: var(--gold); font-weight: 900; position: sticky; top: 0; letter-spacing: .2px; }
     tr:hover td { background: rgba(212, 175, 55, 0.09); }
-    tfoot td { background: rgba(16, 32, 66, 0.95); color: var(--gold); font-weight: 900; border-top: 2px solid rgba(212, 175, 55, 0.55); }
+    tfoot td { background: rgba(0, 0, 0, 0.55); color: var(--gold); font-weight: 900; border-top: 2px solid rgba(212, 175, 55, 0.55); }
     .photo-thumb { width: 42px; height: 42px; border-radius: 9px; object-fit: cover; border: 1.5px solid var(--border); cursor: pointer; display: block; }
     .gps-link { color: #38bdf8; text-decoration: none; font-weight: 800; }
     .gps-link:hover { text-decoration: underline; }
@@ -371,7 +375,7 @@
       <img src="101717 (1).png" alt="Fiza Group Logo" class="brand-logo">
       <div>
         <h1>FIZA GROUP</h1>
-        <p>MASTER 16K v9 • 2 Weekoffs (Actual−2) • Duty: 07:40 AM – 07:00 PM • Auto Out: 07:10 PM</p>
+        <p>MASTER 16K v9 Glass • 2 Weekoffs (Actual−2) • Duty: 07:40 AM – 07:00 PM • Auto Out: 07:10 PM</p>
       </div>
     </div>
     <div style="display:flex; gap:8px; align-items:center;">
@@ -1888,8 +1892,8 @@
   syncCloud(false);
   setInterval(() => syncCloud(false), 30000);
 </script>
-  <footer style="text-align:center; padding:18px 10px; font-size:12px; color:#E2E8F0; opacity:0.95; margin-top:24px; border-top:1px solid rgba(212,175,55,0.40); background:rgba(3,8,22,0.75); backdrop-filter:blur(10px);">
-  Developed by <strong style="color:#F5D061;">Shreekanth M</strong> &bull; Fiza Group &bull; MASTER 16K v9
+  <footer style="text-align:center; padding:18px 10px; font-size:12px; color:#E2E8F0; opacity:0.95; margin-top:24px; border-top:1px solid rgba(212,175,55,0.40); background:rgba(0,0,0,0.35); backdrop-filter:blur(10px);">
+  Developed by <strong style="color:#F5D061;">Shreekanth M</strong> &bull; Fiza Group &bull; MASTER 16K v9 Glass
   </footer>
 </body>
 </html>
