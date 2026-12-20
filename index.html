@@ -83,8 +83,6 @@
     /* Header — Glass Command Bar */
     header {
       background: rgba(0, 0, 0, 0.38);
-      backdrop-filter: blur(12px) saturate(115%);
-      -webkit-backdrop-filter: blur(12px) saturate(115%);
       border-bottom: 1px solid rgba(245, 208, 97, 0.62);
       box-shadow: 0 10px 36px rgba(0, 0, 0, 0.65), inset 0 -1px 0 rgba(255, 243, 176, 0.18);
       padding: 12px 14px;
@@ -187,8 +185,6 @@
       display: flex; align-items: center; justify-content: space-between;
       flex-wrap: wrap; gap: 8px;
       background: var(--surface);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 10px 15px;
@@ -212,8 +208,6 @@
     /* Glass Cards & Forms */
     .card {
       background: rgba(0, 0, 0, 0.28);
-      backdrop-filter: blur(10px) saturate(110%);
-      -webkit-backdrop-filter: blur(10px) saturate(110%);
       border: 1px solid rgba(245, 208, 97, 0.52);
       border-radius: 20px;
       padding: 18px;
@@ -251,8 +245,6 @@
     /* KPI Glass Tiles */
     .kpi-card {
       background: rgba(0, 0, 0, 0.30);
-      backdrop-filter: blur(10px) saturate(110%);
-      -webkit-backdrop-filter: blur(10px) saturate(110%);
       border: 1px solid rgba(245, 208, 97, 0.62);
       border-radius: 18px;
       padding: 16px 12px;
@@ -301,7 +293,6 @@
       background: rgba(0, 0, 0, 0.35); color: #E2E8F0;
       border: 1px solid rgba(212, 175, 55, 0.38); border-radius: 12px;
       padding: 10px 15px; font-size: 12.5px; font-weight: 800; cursor: pointer;
-      backdrop-filter: blur(10px);
     }
     .tab-btn.active {
       background: linear-gradient(135deg, #FCE38A, #D4AF37, #A87908);
@@ -331,7 +322,6 @@
     /* Modals */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(2, 6, 23, 0.86);
-      backdrop-filter: blur(8px);
       display: flex; align-items: center; justify-content: center;
       padding: 16px; z-index: 120;
     }
@@ -1892,7 +1882,7 @@
   syncCloud(false);
   setInterval(() => syncCloud(false), 30000);
 </script>
-  <footer style="text-align:center; padding:18px 10px; font-size:12px; color:#E2E8F0; opacity:0.95; margin-top:24px; border-top:1px solid rgba(212,175,55,0.40); background:rgba(0,0,0,0.35); backdrop-filter:blur(10px);">
+  <footer style="text-align:center; padding:18px 10px; font-size:12px; color:#E2E8F0; opacity:0.95; margin-top:24px; border-top:1px solid rgba(212,175,55,0.40); background:rgba(0,0,0,0.35);">
   Developed by <strong style="color:#F5D061;">Shreekanth M</strong> &bull; Fiza Group &bull; MASTER 16K v9 Glass
   </footer>
 </body>
