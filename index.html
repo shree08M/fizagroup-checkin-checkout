@@ -610,14 +610,15 @@
         <input id="restoreFileInput" type="file" accept=".json" class="hidden" />
       </div>
 
-      <div class="card-title">Admin Audit Trail (Recent Edits & Actions)</div>
+      <div class="card-title">Admin Audit Trail (Cloud Synced Across All Devices)</div>
       <div class="table-wrap">
-        <table style="min-width:600px;">
+        <table style="min-width:650px;">
           <thead>
             <tr>
               <th>Timestamp</th>
               <th>Action</th>
               <th>Details</th>
+              <th>Device</th>
             </tr>
           </thead>
           <tbody id="auditTableBody"></tbody>
@@ -762,16 +763,38 @@
     localStorage.setItem(KEYS.roster, JSON.stringify(state.roster));
     localStorage.setItem(KEYS.logs, JSON.stringify(state.logs));
     localStorage.setItem(KEYS.adj, JSON.stringify(state.adjustments));
-    localStorage.setItem(KEYS.audit, JSON.stringify(state.audit.slice(0, 150)));
+    localStorage.setItem(KEYS.audit, JSON.stringify(state.audit.slice(0, 300)));
     localStorage.setItem(KEYS.selectedStaff, state.selectedStaffId);
     if (state.deviceLockedStaffId) localStorage.setItem(KEYS.deviceLockedStaff, state.deviceLockedStaffId);
     else localStorage.removeItem(KEYS.deviceLockedStaff);
   }
 
+  function getDeviceLabel() {
+    const ua = navigator.userAgent || "";
+    if (/Android/i.test(ua)) return "Mobile (Android)";
+    if (/iPhone|iPad|iPod/i.test(ua)) return "Mobile (iOS)";
+    return "PC / Desktop";
+  }
+
   function logAudit(action, details) {
-    state.audit.unshift({ ts: new Date().toLocaleString("en-IN"), action, details });
+    const entry = {
+      ts: new Date().toLocaleString("en-IN"),
+      action,
+      details,
+      device: getDeviceLabel()
+    };
+    state.audit.unshift(entry);
     saveLocal();
     renderAudit();
+    postCloud({
+      action: "addAudit",
+      audit: {
+        Timestamp: entry.ts,
+        Action: entry.action,
+        Details: entry.details,
+        Device: entry.device
+      }
+    });
   }
 
   function toast(msg) {
@@ -880,7 +903,7 @@
     }, { enableHighAccuracy: true, timeout: 10000 });
   }
 
-  /* CLOUD SYNC */
+  /* CLOUD SYNC (ALL 4 TABS: ROSTER, LOGS, AUDITLOG, ADJUSTMENTS) */
   async function syncCloud(notify = false) {
     const badge = document.getElementById("cloudBadge");
     badge.textContent = "Syncing..."; badge.className = "badge badge-amber";
@@ -918,13 +941,37 @@
         })).filter(l => l.staffId);
       }
 
+      if (data && Array.isArray(data.audit)) {
+        state.audit = data.audit.map(a => ({
+          ts: safe(a.Timestamp || a.timestamp || a.ts, ""),
+          action: safe(a.Action || a.action, ""),
+          details: safe(a.Details || a.details, ""),
+          device: safe(a.Device || a.device, "-")
+        })).filter(a => a.action || a.details).reverse();
+      }
+
+      if (data && Array.isArray(data.adjustments)) {
+        const adjMap = {};
+        data.adjustments.forEach(a => {
+          const k = safe(a.key, "");
+          if (k && k !== "-") {
+            adjMap[k] = {
+              advance: Number(a.advance) || 0,
+              deduction: Number(a.deduction) || 0,
+              otBonus: Number(a.otBonus) || 0
+            };
+          }
+        });
+        state.adjustments = adjMap;
+      }
+
       await runAutoCheckout();
       saveLocal();
       const ts = new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: true });
       badge.textContent = `Cloud Synced (${state.logs.length})`; badge.className = "badge badge-green";
       document.getElementById("syncMeta").textContent = `Connected • Auto-Sync: ON (30s) • ${state.logs.length} punches • Last: ${ts}`;
       renderAll();
-      if (notify) toast("Synced with Google Sheet!");
+      if (notify) toast("All devices synced with Google Sheet!");
     } catch (e) {
       badge.textContent = "Local Mode"; badge.className = "badge badge-red";
       document.getElementById("syncMeta").textContent = `Offline / Check URL • Showing ${state.logs.length} local punches`;
@@ -1345,8 +1392,8 @@
   function renderAudit() {
     const tb = document.getElementById("auditTableBody");
     tb.innerHTML = state.audit.length === 0
-      ? `<tr><td colspan="3" style="text-align:center; color:var(--muted);">No admin changes logged yet.</td></tr>`
-      : state.audit.map(a => `<tr><td>${a.ts}</td><td><strong>${a.action}</strong></td><td>${a.details}</td></tr>`).join("");
+      ? `<tr><td colspan="4" style="text-align:center; color:var(--muted);">No admin changes logged yet.</td></tr>`
+      : state.audit.map(a => `<tr><td>${safe(a.ts)}</td><td><strong>${safe(a.action)}</strong></td><td>${safe(a.details)}</td><td><span class="badge badge-slate">${safe(a.device, "-")}</span></td></tr>`).join("");
   }
 
   /* ACTIONS */
@@ -1442,16 +1489,23 @@
     document.getElementById("adjModal").classList.remove("hidden");
   };
 
-  document.getElementById("btnSaveAdj").onclick = () => {
-    state.adjustments[state.adjKey] = {
+  document.getElementById("btnSaveAdj").onclick = async () => {
+    const adjObj = {
+      key: state.adjKey,
       advance: Number(document.getElementById("adjAdvance").value) || 0,
       deduction: Number(document.getElementById("adjDeduction").value) || 0,
       otBonus: Number(document.getElementById("adjOtBonus").value) || 0
     };
-    logAudit("PAYROLL_ADJ", `${state.adjKey}: Adv ₹${state.adjustments[state.adjKey].advance}, Ded ₹${state.adjustments[state.adjKey].deduction}, OT ₹${state.adjustments[state.adjKey].otBonus}`);
+    state.adjustments[state.adjKey] = {
+      advance: adjObj.advance,
+      deduction: adjObj.deduction,
+      otBonus: adjObj.otBonus
+    };
+    await postCloud({ action: "upsertAdj", adj: adjObj });
+    logAudit("PAYROLL_ADJ", `${state.adjKey}: Adv ₹${adjObj.advance}, Ded ₹${adjObj.deduction}, OT ₹${adjObj.otBonus}`);
     document.getElementById("adjModal").classList.add("hidden");
     renderAll();
-    toast("Payroll adjustment saved!");
+    toast("Payroll adjustment saved to Cloud!");
   };
 
   window.shareWhatsApp = function(ym, sid) {
