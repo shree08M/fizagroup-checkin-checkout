@@ -456,7 +456,7 @@
       </div><!-- /staffActionWrap -->
     </div>
 
-    <div class="card">
+    <div id="staffTodayCard" class="card hidden">
       <div class="card-title">Today's Punches on Selected Staff</div>
       <div id="staffTodayList" style="font-size:12.5px; color:var(--muted);">No punches yet today.</div>
     </div>
@@ -1112,7 +1112,8 @@
 
   /* PURE HOURLY DAY STATS */
   function getDayStats(staffId, dateIso) {
-    const dl = state.logs.filter(l => l.staffId === staffId && l.date === dateIso);
+    const sidNorm = String(staffId || "").trim().toUpperCase();
+    const dl = state.logs.filter(l => String(l.staffId || "").trim().toUpperCase() === sidNorm && l.date === dateIso);
     const inLog = dl.find(l => l.type === "CHECK-IN");
     const outLog = dl.find(l => l.type === "CHECK-OUT");
     const inM = inLog ? parseMin(inLog.time) : null;
@@ -1181,16 +1182,19 @@
   function renderStaffSelect() {
     const loginBox = document.getElementById("staffLoginBox");
     const actionWrap = document.getElementById("staffActionWrap");
-    const lockedId = state.deviceLockedStaffId;
-    if (lockedId && state.roster.some(r => r.staffId === lockedId)) {
+    const todayCard = document.getElementById("staffTodayCard");
+    const lockedId = String(state.deviceLockedStaffId || "").trim().toUpperCase();
+    if (lockedId && state.roster.some(r => String(r.staffId || "").trim().toUpperCase() === lockedId)) {
       state.selectedStaffId = lockedId;
       loginBox.classList.add("hidden");
       actionWrap.classList.remove("hidden");
+      if (todayCard) todayCard.classList.remove("hidden");
       const badge = document.getElementById("deviceLockBadge");
       if (badge) badge.textContent = `✓ Logged In: ${lockedId}`;
     } else {
       loginBox.classList.remove("hidden");
       actionWrap.classList.add("hidden");
+      if (todayCard) todayCard.classList.add("hidden");
     }
   }
 
@@ -1203,6 +1207,10 @@
   }
 
   function renderStaffHero() {
+    if (!state.deviceLockedStaffId || !state.selectedStaffId) {
+      document.getElementById("staffTodayList").innerHTML = "No punches yet today.";
+      return;
+    }
     const st = state.roster.find(r => r.staffId === state.selectedStaffId) || DEFAULT_ROSTER[0];
     document.getElementById("heroName").textContent = safe(st.name);
     document.getElementById("heroId").textContent = safe(st.staffId);
@@ -1233,7 +1241,8 @@
       ? `Duty Completed • Worked: ${fmtHM(ds.workedMin)} • Earned: ${fmtINR(ds.earned)}`
       : (ds.inLog ? `On Duty since ${ds.inLog.time}` : "Not Checked In today.");
 
-    const todayPunches = state.logs.filter(l => l.staffId === st.staffId && l.date === todayISO());
+    const loggedSid = String(state.deviceLockedStaffId || "").trim().toUpperCase();
+    const todayPunches = state.logs.filter(l => String(l.staffId || "").trim().toUpperCase() === loggedSid && l.date === todayISO());
     document.getElementById("staffTodayList").innerHTML = todayPunches.length === 0
       ? "No punches yet today."
       : todayPunches.map(p => `
@@ -1719,7 +1728,7 @@
     const sid = document.getElementById("loginStaffId").value.trim().toUpperCase();
     const pin = document.getElementById("loginStaffPin").value.trim();
     if (!sid || !pin) return toast("Enter both Staff ID and PIN!");
-    const st = state.roster.find(r => r.staffId === sid);
+    const st = state.roster.find(r => String(r.staffId || "").trim().toUpperCase() === sid);
     if (!st) return toast("Staff ID not found!");
     const expected = getStaffPin(st);
     if (pin !== expected) return toast("Incorrect PIN for " + sid + "!");
