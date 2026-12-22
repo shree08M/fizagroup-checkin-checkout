@@ -742,7 +742,6 @@
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
           <button class="btn btn-primary btn-sm" id="btnChangeAdminPin">💾 Update Admin PIN</button>
-          <button class="btn btn-ghost btn-sm" id="btnResetAdminPin">↺ Reset to Default (5555)</button>
           <span style="font-size:11.5px; color:#4ade80;">✓ Cloud Synced: Changes apply on ALL mobiles &amp; PCs within 30 seconds.</span>
         </div>
       </div>
@@ -999,6 +998,10 @@
 
   function fmtINR(n) {
     return "₹" + Math.round(Number(n || 0)).toLocaleString("en-IN");
+  }
+
+  function fmtPDF(n) {
+    return "Rs. " + Math.round(Number(n || 0)).toLocaleString("en-IN");
   }
 
   function getDaysInMonth(ymOrDate) {
@@ -2002,16 +2005,6 @@
     toast("Admin PIN updated & syncing to ALL devices!");
   };
 
-  document.getElementById("btnResetAdminPin").onclick = () => {
-    if (!confirm("Reset Admin PIN back to default (5555)?")) return;
-    state.adminPin = ADMIN_PIN;
-    saveLocal();
-    postCloud({ action: "upsertAdj", adj: { key: "__ADMIN_PIN__", advance: ADMIN_PIN, deduction: 0, otBonus: 0 } });
-    logAudit("RESET_ADMIN_PIN", "Admin PIN reset to default (5555) on all devices");
-    ["oldAdminPin", "newAdminPin", "confirmAdminPin"].forEach(id => document.getElementById(id).value = "");
-    toast("Admin PIN reset to 5555 on ALL devices!");
-  };
-
   document.getElementById("btnDownloadBackup").onclick = () => {
     downloadFile(JSON.stringify(state, null, 2), `Fiza_UltraPro_Backup_${todayISO()}.json`, "application/json");
   };
@@ -2160,7 +2153,7 @@
         r.inLog ? r.inLog.time : "-",
         ds.outDisplay,
         (r.outLog || ds.isAuto) ? fmtHM(ds.workedMin) : "Running",
-        (r.outLog || ds.isAuto) ? fmtINR(ds.earned) : "-",
+        (r.outLog || ds.isAuto) ? fmtPDF(ds.earned) : "-",
         ds.isAuto ? "AUTO 7:10PM" : (r.inLog && r.outLog ? "COMPLETED" : (r.inLog ? "ON DUTY" : "NO IN"))
       ];
     });
@@ -2195,12 +2188,12 @@
       const net = Math.max(0, gross + Number(adj.otBonus || 0) - Number(adj.advance || 0) - Number(adj.deduction || 0));
       totalNet += net;
       return [
-        i + 1, r.staffId, r.name, r.role, fmtINR(r.salary), dates.length + "d",
-        fmtHM(totalMins), fmtINR(gross), fmtINR(adj.otBonus), fmtINR(adj.advance), fmtINR(adj.deduction), fmtINR(net)
+        i + 1, r.staffId, r.name, r.role, fmtPDF(r.salary), dates.length + "d",
+        fmtHM(totalMins), fmtPDF(gross), fmtPDF(adj.otBonus), fmtPDF(adj.advance), fmtPDF(adj.deduction), fmtPDF(net)
       ];
     });
 
-    body.push(["", "", "TOTAL NET PAYROLL", "", "", "", "", "", "", "", "", fmtINR(totalNet)]);
+    body.push(["", "", "TOTAL NET PAYROLL", "", "", "", "", "", "", "", "", fmtPDF(totalNet)]);
 
     doc.autoTable({
       startY: 24,
@@ -2227,7 +2220,7 @@
     doc.text("FIZA GROUP — INDIVIDUAL MONTHLY STATEMENT", 14, 15);
     doc.setFontSize(9.5); doc.setFont(undefined, "normal");
     doc.text(`Staff: ${st.staffId} — ${st.name} (${st.role})   |   Month: ${ym}`, 14, 21);
-    doc.text(`Monthly Salary: ${fmtINR(sal)}   |   Per-Day Rate: ${fmtINR(perDay)}   |   Basis: ${basis} Days`, 14, 26);
+    doc.text(`Monthly Salary: ${fmtPDF(sal)}   |   Per-Day Rate: ${fmtPDF(perDay)}   |   Basis: ${basis} Days`, 14, 26);
 
     let totalMins = 0, totalEarned = 0;
     const body = dates.map((dt, i) => {
@@ -2240,8 +2233,8 @@
         ds.inLog ? ds.inLog.time : "-",
         ds.outDisplay,
         (ds.outLog || ds.isAuto) ? fmtHM(ds.workedMin) : "Running",
-        fmtINR(perDay),
-        (ds.outLog || ds.isAuto) ? fmtINR(ds.earned) : "-",
+        fmtPDF(perDay),
+        (ds.outLog || ds.isAuto) ? fmtPDF(ds.earned) : "-",
         ds.isAuto ? "Auto 7:10 PM" : (ds.outLog ? "Completed" : "Running")
       ];
     });
@@ -2249,7 +2242,7 @@
     const adj = state.adjustments[`${ym}_${sid}`] || { advance: 0, deduction: 0, otBonus: 0 };
     const finalNet = Math.max(0, totalEarned + Number(adj.otBonus || 0) - Number(adj.advance || 0) - Number(adj.deduction || 0));
 
-    body.push(["", "TOTAL", "", `${dates.length} Day(s)`, fmtHM(totalMins), "", fmtINR(totalEarned), ""]);
+    body.push(["", "TOTAL", "", `${dates.length} Day(s)`, fmtHM(totalMins), "", fmtPDF(totalEarned), ""]);
 
     doc.autoTable({
       startY: 31,
@@ -2262,9 +2255,9 @@
 
     const endY = doc.lastAutoTable.finalY + 8;
     doc.setFontSize(10); doc.setFont(undefined, "bold");
-    doc.text(`OT Bonus: ${fmtINR(adj.otBonus)}   |   Advance: ${fmtINR(adj.advance)}   |   Deduction: ${fmtINR(adj.deduction)}`, 14, endY);
+    doc.text(`OT Bonus: ${fmtPDF(adj.otBonus)}   |   Advance: ${fmtPDF(adj.advance)}   |   Deduction: ${fmtPDF(adj.deduction)}`, 14, endY);
     doc.setFontSize(11.5);
-    doc.text(`NET PAYABLE: ${fmtINR(finalNet)}`, 14, endY + 7);
+    doc.text(`NET PAYABLE: ${fmtPDF(finalNet)}`, 14, endY + 7);
 
     const fname = `Fiza_${st.staffId}_${ym}_Statement.pdf`;
     await deliverPdfFile(doc, fname, `${st.staffId} Salary Statement PDF`, `Fiza Group — ${st.name} (${st.staffId}) ${ym} PDF`);
