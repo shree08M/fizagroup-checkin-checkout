@@ -385,6 +385,8 @@
     }
 
   </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 </head>
 <body>
 
@@ -535,6 +537,7 @@
         <button class="btn btn-ghost btn-sm" id="btnClearFilters">Clear Filters</button>
         <button class="btn btn-success btn-sm" id="btnExportLogsCsv">Export Daily CSV</button>
         <button class="btn btn-ghost btn-sm" onclick="window.print()">🖨️ Print A4</button>
+        <button class="btn btn-wa btn-sm" onclick="shareLogsPdfWhatsApp()">📄 PDF → WhatsApp</button>
         <button class="btn btn-warning btn-sm" id="btnToggleDeleteLock">🔒 Delete: LOCKED</button>
       </div>
       <div class="table-wrap">
@@ -622,6 +625,7 @@
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button class="btn btn-success btn-sm" id="btnExportPayrollCsv">Export Payroll Excel (CSV)</button>
           <button class="btn btn-ghost btn-sm" onclick="window.print()">🖨️ Print Paysheet</button>
+          <button class="btn btn-wa btn-sm" onclick="shareAllPayrollPdfWhatsApp()">📄 PDF → WhatsApp</button>
         </div>
       </div>
       <div style="font-size:11.5px; color:#38bdf8; margin-bottom:10px; font-weight:600;" class="no-print">
@@ -666,6 +670,7 @@
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button class="btn btn-success btn-sm" id="btnExportIndivCsv">Export Staff CSV</button>
           <button class="btn btn-primary btn-sm" onclick="window.print()">🖨️ Print A4 (Landscape)</button>
+          <button class="btn btn-wa btn-sm" onclick="shareIndivPdfWhatsApp()">📄 PDF → WhatsApp</button>
         </div>
       </div>
 
@@ -710,6 +715,29 @@
 
     <!-- TAB 5: BACKUP & AUDIT LOG -->
     <div id="tabSettings" class="card hidden">
+      <div class="card-title">🔐 Admin Password / PIN Settings</div>
+      <div style="background:rgba(0,0,0,0.28); border:1px solid rgba(245,208,97,0.35); border-radius:14px; padding:14px; margin-bottom:18px;">
+        <div class="grid grid-3" style="margin-bottom:10px;">
+          <div>
+            <label for="oldAdminPin">Current Admin PIN</label>
+            <input id="oldAdminPin" type="password" inputmode="numeric" maxlength="10" placeholder="Enter current PIN" />
+          </div>
+          <div>
+            <label for="newAdminPin">New Admin PIN (min 4 digits)</label>
+            <input id="newAdminPin" type="password" inputmode="numeric" maxlength="10" placeholder="New PIN" />
+          </div>
+          <div>
+            <label for="confirmAdminPin">Confirm New PIN</label>
+            <input id="confirmAdminPin" type="password" inputmode="numeric" maxlength="10" placeholder="Re-enter new PIN" />
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <button class="btn btn-primary btn-sm" id="btnChangeAdminPin">💾 Update Admin PIN</button>
+          <button class="btn btn-ghost btn-sm" id="btnResetAdminPin">↺ Reset to Default (5555)</button>
+          <span style="font-size:11.5px; color:#4ade80;">✓ Cloud Synced: Changes apply on ALL mobiles &amp; PCs within 30 seconds.</span>
+        </div>
+      </div>
+
       <div class="card-title">JSON Data Backup & Restore</div>
       <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;">
         <button class="btn btn-primary btn-sm" id="btnDownloadBackup">⬇ Download Full Backup (.json)</button>
@@ -835,7 +863,8 @@
     adj: "fg_ultra_adj_v2",
     audit: "fg_ultra_audit_v2",
     selectedStaff: "fg_ultra_sel_staff_v2",
-    deviceLockedStaff: "fg_ultra_device_lock_v2"
+    deviceLockedStaff: "fg_ultra_device_lock_v2",
+    adminPin: "fg_ultra_admin_pin_v2"
   };
 
   let state = {
@@ -846,6 +875,7 @@
     audit: loadJson(KEYS.audit, []),
     selectedStaffId: localStorage.getItem(KEYS.selectedStaff) || "",
     deviceLockedStaffId: localStorage.getItem(KEYS.deviceLockedStaff) || "",
+    adminPin: localStorage.getItem(KEYS.adminPin) || ADMIN_PIN,
     isAdmin: false,
     deleteUnlocked: false,
     gps: { lat: "", lng: "", place: "Location pending" },
@@ -874,6 +904,7 @@
     localStorage.setItem(KEYS.selectedStaff, state.selectedStaffId);
     if (state.deviceLockedStaffId) localStorage.setItem(KEYS.deviceLockedStaff, state.deviceLockedStaffId);
     else localStorage.removeItem(KEYS.deviceLockedStaff);
+    localStorage.setItem(KEYS.adminPin, state.adminPin || ADMIN_PIN);
   }
 
   function getDeviceLabel() {
@@ -1065,7 +1096,12 @@
         const adjMap = {};
         data.adjustments.forEach(a => {
           const k = safe(a.key, "");
-          if (k && k !== "-") {
+          if (k === "__ADMIN_PIN__") {
+            const cloudPin = String(a.advance !== undefined && a.advance !== null ? a.advance : "").trim();
+            if (cloudPin.length >= 4 && cloudPin !== "undefined" && cloudPin !== "null") {
+              state.adminPin = cloudPin;
+            }
+          } else if (k && k !== "-") {
             adjMap[k] = {
               advance: Number(a.advance) || 0,
               deduction: Number(a.deduction) || 0,
@@ -1430,7 +1466,7 @@
         <td class="no-print">
           <button class="btn btn-primary btn-sm" onclick="openIndivFromPayroll('${r.staffId}','${ym}')">Report</button>
           <button class="btn btn-ghost btn-sm" onclick="openAdj('${ym}','${r.staffId}','${r.name}')">± Adj</button>
-          <button class="btn btn-wa btn-sm" onclick="shareWhatsApp('${ym}','${r.staffId}')">WhatsApp</button>
+          <button class="btn btn-wa btn-sm" onclick="shareStaffPdfFromPayroll('${ym}','${r.staffId}')">📄 PDF</button>
         </td>
       </tr>`;
     }).join("");
@@ -1751,7 +1787,8 @@
     }
   };
   document.getElementById("btnSubmitPin").onclick = () => {
-    if (document.getElementById("pinInput").value === ADMIN_PIN) {
+    const curPin = String(state.adminPin || ADMIN_PIN).trim();
+    if (document.getElementById("pinInput").value.trim() === curPin) {
       document.getElementById("pinModal").classList.add("hidden");
       if (state.pinCallback) state.pinCallback();
     } else toast("Incorrect PIN!");
@@ -1899,6 +1936,33 @@
     downloadFile(lines.join("\n"), `Fiza_${sid}_Monthly_Report_${ym}.csv`, "text/csv");
   };
 
+  document.getElementById("btnChangeAdminPin").onclick = () => {
+    const oldP = document.getElementById("oldAdminPin").value.trim();
+    const newP = document.getElementById("newAdminPin").value.trim();
+    const confP = document.getElementById("confirmAdminPin").value.trim();
+    const curPin = String(state.adminPin || ADMIN_PIN).trim();
+    if (!oldP || !newP || !confP) return toast("Fill all 3 PIN fields!");
+    if (oldP !== curPin) return toast("Current Admin PIN is incorrect!");
+    if (newP.length < 4) return toast("New PIN must be at least 4 digits!");
+    if (newP !== confP) return toast("New PIN and Confirm PIN do not match!");
+    state.adminPin = newP;
+    saveLocal();
+    postCloud({ action: "upsertAdj", adj: { key: "__ADMIN_PIN__", advance: newP, deduction: 0, otBonus: 0 } });
+    logAudit("CHANGE_ADMIN_PIN", "Admin PIN updated & synced to all devices");
+    ["oldAdminPin", "newAdminPin", "confirmAdminPin"].forEach(id => document.getElementById(id).value = "");
+    toast("Admin PIN updated & syncing to ALL devices!");
+  };
+
+  document.getElementById("btnResetAdminPin").onclick = () => {
+    if (!confirm("Reset Admin PIN back to default (5555)?")) return;
+    state.adminPin = ADMIN_PIN;
+    saveLocal();
+    postCloud({ action: "upsertAdj", adj: { key: "__ADMIN_PIN__", advance: ADMIN_PIN, deduction: 0, otBonus: 0 } });
+    logAudit("RESET_ADMIN_PIN", "Admin PIN reset to default (5555) on all devices");
+    ["oldAdminPin", "newAdminPin", "confirmAdminPin"].forEach(id => document.getElementById(id).value = "");
+    toast("Admin PIN reset to 5555 on ALL devices!");
+  };
+
   document.getElementById("btnDownloadBackup").onclick = () => {
     downloadFile(JSON.stringify(state, null, 2), `Fiza_UltraPro_Backup_${todayISO()}.json`, "application/json");
   };
@@ -1921,6 +1985,250 @@
       } catch (err) { toast("Invalid backup file!"); }
     };
     rd.readAsText(f);
+  };
+
+  window.shareLogsWhatsApp = function() {
+    const rows = getFilteredDailyRows();
+    if (!rows.length) return toast("No daily logs to share!");
+    const dtFilter = document.getElementById("filterDate").value;
+    const header = dtFilter ? `Date: ${formatDate(dtFilter)}` : `Total Rows: ${rows.length}`;
+    const lines = [
+      `*FIZA GROUP — DAILY ATTENDANCE REPORT*`,
+      `${header}`,
+      `────────────────────`
+    ];
+    rows.slice(0, 30).forEach((r, i) => {
+      const ds = getDayStats(r.staffId, r.date);
+      lines.push(`${i+1}. *${r.staffId} — ${r.name}* (${formatDate(r.date)})`);
+      lines.push(`   In: ${r.inLog ? r.inLog.time : '-'} | Out: ${ds.outDisplay} | ${fmtHM(ds.workedMin)} | ${fmtINR(ds.earned)}`);
+    });
+    if (rows.length > 30) lines.push(`...and ${rows.length - 30} more rows.`);
+    lines.push(`────────────────────`);
+    lines.push(`_Developed by Shreekanth M • Fiza Group_`);
+    window.open(`https://wa.me/?text=${encodeURIComponent(lines.join("\n"))}`, "_blank");
+  };
+
+  window.shareAllPayrollWhatsApp = function() {
+    const ym = document.getElementById("payrollMonth").value || todayISO().slice(0, 7);
+    let totalNet = 0;
+    const lines = [
+      `*FIZA GROUP — ALL STAFF PAYROLL (${ym})*`,
+      `────────────────────`
+    ];
+    state.roster.forEach((r, i) => {
+      const dates = [...new Set(state.logs.filter(l => normId(l.staffId) === normId(r.staffId) && l.date.startsWith(ym) && l.type === "CHECK-IN").map(l => l.date))];
+      let totalMins = 0, gross = 0;
+      dates.forEach(d => { const ds = getDayStats(r.staffId, d); totalMins += ds.workedMin; gross += ds.earned; });
+      const adj = state.adjustments[`${ym}_${r.staffId}`] || { advance: 0, deduction: 0, otBonus: 0 };
+      const net = Math.max(0, gross + Number(adj.otBonus || 0) - Number(adj.advance || 0) - Number(adj.deduction || 0));
+      totalNet += net;
+      lines.push(`${i+1}. *${r.staffId} — ${r.name}* (${dates.length}d | ${fmtHM(totalMins)})`);
+      lines.push(`   Gross: ${fmtINR(gross)} | Net: *${fmtINR(net)}*`);
+    });
+    lines.push(`────────────────────`);
+    lines.push(`*TOTAL NET PAYROLL: ${fmtINR(totalNet)}*`);
+    lines.push(`_Developed by Shreekanth M • Fiza Group_`);
+    window.open(`https://wa.me/?text=${encodeURIComponent(lines.join("\n"))}`, "_blank");
+  };
+
+  window.shareIndivWhatsApp = function() {
+    const sid = document.getElementById("indivStaffSelect").value || (state.roster[0] ? state.roster[0].staffId : "FG01");
+    const ym = document.getElementById("indivMonth").value || todayISO().slice(0, 7);
+    const st = state.roster.find(r => normId(r.staffId) === normId(sid)) || { staffId: sid, name: sid, role: "-", mobile: "-", salary: 0 };
+    const dates = [...new Set(state.logs.filter(l => normId(l.staffId) === normId(sid) && l.date.startsWith(ym) && l.type === "CHECK-IN").map(l => l.date))].sort();
+    let totalMins = 0, totalEarned = 0;
+    const lines = [
+      `*FIZA GROUP — INDIVIDUAL REPORT (${ym})*`,
+      `Staff: *${st.name} (${st.staffId})* | ${st.role}`,
+      `Monthly Salary: ${fmtINR(st.salary)}`,
+      `────────────────────`
+    ];
+    dates.forEach((dt, i) => {
+      const ds = getDayStats(sid, dt);
+      totalMins += ds.workedMin;
+      totalEarned += ds.earned;
+      lines.push(`${i+1}. ${formatDate(dt)} | ${ds.inLog ? ds.inLog.time : '-'} - ${ds.outDisplay} | ${fmtHM(ds.workedMin)} | ${fmtINR(ds.earned)}`);
+    });
+    const adj = state.adjustments[`${ym}_${sid}`] || { advance: 0, deduction: 0, otBonus: 0 };
+    const finalNet = Math.max(0, totalEarned + Number(adj.otBonus || 0) - Number(adj.advance || 0) - Number(adj.deduction || 0));
+    lines.push(`────────────────────`);
+    lines.push(`Days: *${dates.length}* | Total Hrs: *${fmtHM(totalMins)}*`);
+    lines.push(`Earned: ${fmtINR(totalEarned)} | OT: ${fmtINR(adj.otBonus)} | Adv: ${fmtINR(adj.advance)} | Ded: ${fmtINR(adj.deduction)}`);
+    lines.push(`*NET PAYABLE: ${fmtINR(finalNet)}*`);
+    const mob = (st.mobile && String(st.mobile).replace(/\D/g, "").length === 10) ? "91" + String(st.mobile).replace(/\D/g, "") : "";
+    window.open(`https://wa.me/${mob}?text=${encodeURIComponent(lines.join("\n"))}`, "_blank");
+  };
+
+  /* ===== REAL PDF GENERATOR + DIRECT WHATSAPP SHARE ===== */
+  async function deliverPdfFile(doc, filename, shareTitle, shareText) {
+    try {
+      const pdfBlob = doc.output("blob");
+      const file = new File([pdfBlob], filename, { type: "application/pdf" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          files: [file],
+          title: shareTitle,
+          text: shareText
+        });
+        toast("PDF ready — choose WhatsApp!");
+        return;
+      }
+    } catch (e) {
+      if (e && e.name === "AbortError") return; // User cancelled share sheet
+    }
+    // Fallback for PC / desktop browsers: download the actual PDF file directly
+    doc.save(filename);
+    toast("PDF downloaded: " + filename + " (attach in WhatsApp)");
+  }
+
+  function ensureJsPdf() {
+    if (!window.jspdf || !window.jspdf.jsPDF) {
+      toast("PDF library loading... check internet & try again.");
+      return null;
+    }
+    return window.jspdf.jsPDF;
+  }
+
+  window.shareLogsPdfWhatsApp = async function() {
+    const jsPDF = ensureJsPdf(); if (!jsPDF) return;
+    const rows = getFilteredDailyRows();
+    if (!rows.length) return toast("No daily logs to export!");
+    const dtFilter = document.getElementById("filterDate").value;
+    const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+    doc.setFontSize(14); doc.setFont(undefined, "bold");
+    doc.text("FIZA GROUP — DAILY ATTENDANCE REPORT", 14, 14);
+    doc.setFontSize(9.5); doc.setFont(undefined, "normal");
+    doc.text(dtFilter ? ("Date: " + formatDate(dtFilter)) : ("Total Rows: " + rows.length), 14, 20);
+
+    const body = rows.map((r, i) => {
+      const ds = getDayStats(r.staffId, r.date);
+      return [
+        i + 1,
+        formatDate(r.date),
+        r.staffId,
+        r.name,
+        r.role,
+        r.inLog ? r.inLog.time : "-",
+        ds.outDisplay,
+        (r.outLog || ds.isAuto) ? fmtHM(ds.workedMin) : "Running",
+        (r.outLog || ds.isAuto) ? fmtINR(ds.earned) : "-",
+        ds.isAuto ? "AUTO 7:10PM" : (r.inLog && r.outLog ? "COMPLETED" : (r.inLog ? "ON DUTY" : "NO IN"))
+      ];
+    });
+
+    doc.autoTable({
+      startY: 24,
+      head: [["Sl", "Date", "ID", "Name", "Role", "Check-In", "Check-Out", "Hours", "Amount", "Status"]],
+      body,
+      styles: { fontSize: 8.5, cellPadding: 2.5, lineColor: [0, 0, 0], lineWidth: 0.2, textColor: [0, 0, 0] },
+      headStyles: { fillColor: [226, 232, 240], textColor: [0, 0, 0], fontStyle: "bold" },
+      theme: "grid"
+    });
+    const fname = `Fiza_Daily_Attendance_${dtFilter || todayISO()}.pdf`;
+    await deliverPdfFile(doc, fname, "Fiza Group Daily Attendance PDF", "Fiza Group — Daily Attendance Report");
+  };
+
+  window.shareAllPayrollPdfWhatsApp = async function() {
+    const jsPDF = ensureJsPdf(); if (!jsPDF) return;
+    const ym = document.getElementById("payrollMonth").value || todayISO().slice(0, 7);
+    const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+    doc.setFontSize(14); doc.setFont(undefined, "bold");
+    doc.text(`FIZA GROUP — ALL STAFF PAYROLL (${ym})`, 14, 14);
+    doc.setFontSize(9.5); doc.setFont(undefined, "normal");
+    doc.text(`Basis: Pure Hourly (Shift 07:40 AM – 07:00 PM | 680 mins)`, 14, 20);
+
+    let totalNet = 0;
+    const body = state.roster.map((r, i) => {
+      const dates = [...new Set(state.logs.filter(l => normId(l.staffId) === normId(r.staffId) && l.date.startsWith(ym) && l.type === "CHECK-IN").map(l => l.date))];
+      let totalMins = 0, gross = 0;
+      dates.forEach(d => { const ds = getDayStats(r.staffId, d); totalMins += ds.workedMin; gross += ds.earned; });
+      const adj = state.adjustments[`${ym}_${r.staffId}`] || { advance: 0, deduction: 0, otBonus: 0 };
+      const net = Math.max(0, gross + Number(adj.otBonus || 0) - Number(adj.advance || 0) - Number(adj.deduction || 0));
+      totalNet += net;
+      return [
+        i + 1, r.staffId, r.name, r.role, fmtINR(r.salary), dates.length + "d",
+        fmtHM(totalMins), fmtINR(gross), fmtINR(adj.otBonus), fmtINR(adj.advance), fmtINR(adj.deduction), fmtINR(net)
+      ];
+    });
+
+    body.push(["", "", "TOTAL NET PAYROLL", "", "", "", "", "", "", "", "", fmtINR(totalNet)]);
+
+    doc.autoTable({
+      startY: 24,
+      head: [["Sl", "ID", "Name", "Role", "Salary", "Days", "Hours", "Gross", "OT", "Advance", "Deduct", "Net Pay"]],
+      body,
+      styles: { fontSize: 8.5, cellPadding: 2.5, lineColor: [0, 0, 0], lineWidth: 0.2, textColor: [0, 0, 0] },
+      headStyles: { fillColor: [226, 232, 240], textColor: [0, 0, 0], fontStyle: "bold" },
+      theme: "grid"
+    });
+    const fname = `Fiza_Payroll_${ym}.pdf`;
+    await deliverPdfFile(doc, fname, "Fiza Group Payroll PDF", `Fiza Group — Payroll Summary (${ym})`);
+  };
+
+  async function buildAndDeliverIndivPdf(sid, ym) {
+    const jsPDF = ensureJsPdf(); if (!jsPDF) return;
+    const st = state.roster.find(r => normId(r.staffId) === normId(sid)) || { staffId: sid, name: sid, role: "-", salary: 0 };
+    const basis = getBasisDays(ym);
+    const sal = Number(st.salary || 0);
+    const perDay = sal / basis;
+    const dates = [...new Set(state.logs.filter(l => normId(l.staffId) === normId(sid) && l.date.startsWith(ym) && l.type === "CHECK-IN").map(l => l.date))].sort();
+
+    const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+    doc.setFontSize(13.5); doc.setFont(undefined, "bold");
+    doc.text("FIZA GROUP — INDIVIDUAL MONTHLY STATEMENT", 14, 15);
+    doc.setFontSize(9.5); doc.setFont(undefined, "normal");
+    doc.text(`Staff: ${st.staffId} — ${st.name} (${st.role})   |   Month: ${ym}`, 14, 21);
+    doc.text(`Monthly Salary: ${fmtINR(sal)}   |   Per-Day Rate: ${fmtINR(perDay)}   |   Basis: ${basis} Days`, 14, 26);
+
+    let totalMins = 0, totalEarned = 0;
+    const body = dates.map((dt, i) => {
+      const ds = getDayStats(sid, dt);
+      totalMins += ds.workedMin;
+      totalEarned += ds.earned;
+      return [
+        i + 1,
+        formatDate(dt),
+        ds.inLog ? ds.inLog.time : "-",
+        ds.outDisplay,
+        (ds.outLog || ds.isAuto) ? fmtHM(ds.workedMin) : "Running",
+        fmtINR(perDay),
+        (ds.outLog || ds.isAuto) ? fmtINR(ds.earned) : "-",
+        ds.isAuto ? "Auto 7:10 PM" : (ds.outLog ? "Completed" : "Running")
+      ];
+    });
+
+    const adj = state.adjustments[`${ym}_${sid}`] || { advance: 0, deduction: 0, otBonus: 0 };
+    const finalNet = Math.max(0, totalEarned + Number(adj.otBonus || 0) - Number(adj.advance || 0) - Number(adj.deduction || 0));
+
+    body.push(["", "TOTAL", "", `${dates.length} Day(s)`, fmtHM(totalMins), "", fmtINR(totalEarned), ""]);
+
+    doc.autoTable({
+      startY: 31,
+      head: [["Sl", "Date", "Check-In", "Check-Out", "Hours", "Rate/Day", "Amount", "Status"]],
+      body,
+      styles: { fontSize: 8.5, cellPadding: 2.3, lineColor: [0, 0, 0], lineWidth: 0.2, textColor: [0, 0, 0] },
+      headStyles: { fillColor: [226, 232, 240], textColor: [0, 0, 0], fontStyle: "bold" },
+      theme: "grid"
+    });
+
+    const endY = doc.lastAutoTable.finalY + 8;
+    doc.setFontSize(10); doc.setFont(undefined, "bold");
+    doc.text(`OT Bonus: ${fmtINR(adj.otBonus)}   |   Advance: ${fmtINR(adj.advance)}   |   Deduction: ${fmtINR(adj.deduction)}`, 14, endY);
+    doc.setFontSize(11.5);
+    doc.text(`NET PAYABLE: ${fmtINR(finalNet)}`, 14, endY + 7);
+
+    const fname = `Fiza_${st.staffId}_${ym}_Statement.pdf`;
+    await deliverPdfFile(doc, fname, `${st.staffId} Salary Statement PDF`, `Fiza Group — ${st.name} (${st.staffId}) ${ym} PDF`);
+  }
+
+  window.shareIndivPdfWhatsApp = function() {
+    const sid = document.getElementById("indivStaffSelect").value || (state.roster[0] ? state.roster[0].staffId : "FG01");
+    const ym = document.getElementById("indivMonth").value || todayISO().slice(0, 7);
+    buildAndDeliverIndivPdf(sid, ym);
+  };
+
+  window.shareStaffPdfFromPayroll = function(ym, sid) {
+    buildAndDeliverIndivPdf(sid, ym);
   };
 
   function downloadFile(content, name, type) {
